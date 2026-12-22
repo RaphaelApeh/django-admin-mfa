@@ -29,5 +29,9 @@ class Settings:
     def BACKEND(self):
         return self._settings("BACKEND")
 
+    @property
+    def TEMPLATES(self):
+        return self._settings("TEMPLATES", {})
+
 
 settings = Settings("ADMIN_MFA")

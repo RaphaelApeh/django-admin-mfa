@@ -19,3 +19,8 @@ Django Admin MFA is a reusable Django application that adds an additional layer 
    :caption: Contents:
    
    installation
+   settings
+   template
+   backends
+   contributing
+   outro
