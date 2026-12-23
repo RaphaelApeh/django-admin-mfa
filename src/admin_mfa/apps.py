@@ -4,8 +4,8 @@ from django.apps import AppConfig
 def check():
     from django.core.checks import register
 
-    from .checks import _check_defualt_backend
-    register(_check_defualt_backend)
+    from .checks import _check_default_backend
+    register(_check_default_backend)
 
 
 class AdminMfaApp(AppConfig):

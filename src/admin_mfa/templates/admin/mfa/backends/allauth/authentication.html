@@ -2,7 +2,7 @@
   <h1>{% translate "Two-Factor Authentication" %}</h1>
   <p>{% blocktranslate %}Your account is protected by two-factor authentication. Please enter an authenticator code:{% endblocktranslate %}</p>
 
-  {% url 'mfa_authenticate' as action_url %}
+  {% url 'admin:mfa_authenticate' as action_url %}
   <form method="post" action="{{ action_url }}" novalidate>
     {% csrf_token %}
     {{ form.non_field_errors }}
@@ -45,8 +45,8 @@
     }</script>
   {% endif %}
 
-  <form id="logout-from-stage" method="post" action="{% url 'account_logout' %}">
-    <input type="hidden" name="next" value="{% url 'account_login' %}">
+  <form id="logout-from-stage" method="post" action="{% url 'admin:logout' %}">
+    <input type="hidden" name="next" value="{% url 'admin:login' %}">
     {% csrf_token %}
   </form>
 </div>

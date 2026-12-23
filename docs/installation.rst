@@ -29,7 +29,7 @@ Installation
             "django.contrib.admin",
             # ...
         ]
-3. Add a defualt ``BACKEND`` in `settings.py`:
+3. Add a default ``BACKEND`` in `settings.py`:
     
     .. code-block:: python
     

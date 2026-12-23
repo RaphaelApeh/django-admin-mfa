@@ -28,11 +28,27 @@ class BaseBackend(abc.ABC):
         return {}
 
     @abc.abstractmethod
-    def index_view(self, request, defualt=None, **kwargs):
+    def index_view(self, request, default=None, **kwargs):
         ...
 
     @abc.abstractmethod
-    def authentication_view(self, request, defualt=None, **kwargs):
+    def authentication_view(self, request, default=None, **kwargs):
+        ...
+
+    @abc.abstractmethod
+    def totp_activate_view(self, request, default=None, **kwargs):
+        ...
+
+    @abc.abstractmethod
+    def totp_deactivate_view(self, request, default=None, **kwargs):
+        ...
+
+    @abc.abstractmethod
+    def download_recovery_view(self, request, default=None, **kwargs):
+        ...
+
+    @abc.abstractmethod
+    def generate_recovery_code_view(self, request, default=None, **kwargs):
         ...
 
     def is_configured(self, request):

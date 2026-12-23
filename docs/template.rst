@@ -13,7 +13,7 @@ Template
                     index.html
                     authentication.html
 
-Override the defualt templates:
+Override the default templates:
 
     .. code-block:: python
 

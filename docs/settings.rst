@@ -3,7 +3,7 @@ Settings
 
 Configure Django Admin MFA in your project's ``settings.py``.
 
-``django-admin-mfa`` defualt settings configuration:
+``django-admin-mfa`` default settings configuration:
 
     .. code-block:: python
 

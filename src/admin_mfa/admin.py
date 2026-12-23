@@ -52,7 +52,7 @@ class MfaAdminSite(admin.AdminSite):
     @method_decorator(login_required)
     def mfa_index_view(self, request, **kwargs):
         extra_context = get_backend().extra_context(request)
-        defualt = {
+        default = {
             "extra_context": {
                 **self.each_context(request),
                 **extra_context
@@ -60,12 +60,12 @@ class MfaAdminSite(admin.AdminSite):
             "template_name": settings.TEMPLATES.get("index") or self.mfa_index_template
         }
         request.current_app = self.name
-        return get_backend().index_view(request, defualt, **kwargs)
+        return get_backend().index_view(request, default, **kwargs)
 
     @method_decorator(login_required)
     def mfa_authentication_view(self, request, **kwargs):
         extra_context = get_backend().extra_context(request)
-        defualt = {
+        default = {
             "extra_context": {
                 **self.each_context(request),
                 **extra_context,
@@ -74,5 +74,5 @@ class MfaAdminSite(admin.AdminSite):
                 self.mfa_authentication_template
         }
         request.current_app = self.name
-        return get_backend().authentication_view(request, defualt, **kwargs)
+        return get_backend().authentication_view(request, default, **kwargs)
 
