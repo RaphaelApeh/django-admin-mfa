@@ -21,6 +21,5 @@ class AllauthBackend(BaseBackend):
         return views.IndexView.as_view(**defualt)(request, **kwargs)
 
 
-    def authentication_view(self, request, defualt=None, **kwargs):
-        
+    def authentication_view(self, request, defualt=None, **kwargs):        
         return views.AuthenticateView.as_view(**(defualt or {}))(request, **kwargs)

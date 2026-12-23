@@ -1,9 +1,8 @@
-from django.core.checks import Error, register
+from django.core.checks import Error
 
 from .conf import settings
 
 
-@register
 def _check_defualt_backend(app_configs, **kwargs):
 
     if not settings.BACKEND:

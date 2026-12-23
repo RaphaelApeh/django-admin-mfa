@@ -74,5 +74,5 @@ class MfaAdminSite(admin.AdminSite):
                 self.mfa_authentication_template
         }
         request.current_app = self.name
-        return get_backend().authentication_view(request, defualt, kwargs)
+        return get_backend().authentication_view(request, defualt, **kwargs)
 

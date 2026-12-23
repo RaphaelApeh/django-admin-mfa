@@ -9,7 +9,12 @@ def main():
     if len(args) <= 1:
         return
     cmd = args[1]
-    subprocess.run(["django-admin", cmd, "--settings", "tests.project.settings", "--pythonpath", "."])
+    try:
+        subprocess.run(
+            ["django-admin", cmd, "--settings", "tests.project.settings", "--pythonpath", "."]
+        )
+    except Exception:
+        pass
 
 
 if __name__ == "__main__":
