@@ -8,6 +8,8 @@
 
 Add multi-factor authentication to the admin site.
 
+![screenshot](docs/screenshot.jpg)
+
 ## Documentation
 
 Please see [django-admin-mfa.readthedocs.io](http://django-admin-mfa.readthedocs.io/en/latest/).
