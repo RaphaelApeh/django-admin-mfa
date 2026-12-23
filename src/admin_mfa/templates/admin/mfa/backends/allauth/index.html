@@ -1,0 +1,68 @@
+<div id="content-main" class="mfa-wrapper">
+  {% if "totp" in MFA_SUPPORTED_TYPES %}
+  <div class="module">
+    <h2>{% translate "Authenticator App" %}</h2>
+    <div class="mfa-row">
+      {% if authenticators.totp %}
+        <p class="mfa-status is-on">{% translate "Authentication using an authenticator app is active." %}</p>
+        <div class="mfa-actions">
+          <a class="button mfa-danger" href="{% url 'mfa_deactivate_totp' %}">{% translate "Deactivate" %}</a>
+        </div>
+      {% else %}
+        <p class="mfa-status">{% translate "An authenticator app is not active." %}</p>
+        <div class="mfa-actions">
+          <a class="button mfa-primary" href="{% url 'mfa_activate_totp' %}">{% translate "Activate" %}</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if "webauthn" in MFA_SUPPORTED_TYPES %}
+  <div class="module">
+    <h2>{% translate "Security Keys" %}</h2>
+    <div class="mfa-row">
+      {% if authenticators.webauthn|length %}
+        <p class="mfa-status is-on">
+          {% blocktranslate count count=authenticators.webauthn|length %}You have added {{ count }} security key.{% plural %}You have added {{ count }} security keys.{% endblocktranslate %}
+        </p>
+        <div class="mfa-actions">
+          <a class="button" href="{% url 'mfa_list_webauthn' %}">{% translate "Manage" %}</a>
+        </div>
+      {% else %}
+        <p class="mfa-status">{% translate "No security keys have been added." %}</p>
+        <div class="mfa-actions">
+          <a class="button mfa-primary" href="{% url 'mfa_add_webauthn' %}">{% translate "Add" %}</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if "recovery_codes" in MFA_SUPPORTED_TYPES %}
+  {% with total_count=authenticators.recovery_codes.generate_codes|length unused_count=authenticators.recovery_codes.get_unused_codes|length %}
+  <div class="module">
+    <h2>{% translate "Recovery Codes" %}</h2>
+    <div class="mfa-row">
+      {% if authenticators.recovery_codes %}
+        <p class="mfa-status{% if unused_count > 0 %} is-on{% endif %}">
+          {% blocktranslate count unused_count=unused_count %}There is {{ unused_count }} out of {{ total_count }} recovery codes available.{% plural %}There are {{ unused_count }} out of {{ total_count }} recovery codes available.{% endblocktranslate %}
+        </p>
+      {% else %}
+        <p class="mfa-status">{% translate "No recovery codes set up." %}</p>
+      {% endif %}
+
+      {% if is_mfa_enabled %}
+      <div class="mfa-actions">
+        {% if authenticators.recovery_codes and unused_count > 0 and not MFA_RECOVERY_CODES_SHOW_ONCE %}
+          <a class="button mfa-primary" href="{% url 'mfa_view_recovery_codes' %}">{% translate "View" %}</a>
+          <a class="button" href="{% url 'mfa_download_recovery_codes' %}">{% translate "Download" %}</a>
+        {% endif %}
+        <a class="button" href="{% url 'mfa_generate_recovery_codes' %}">{% translate "Generate" %}</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endwith %}
+  {% endif %}
+</div>

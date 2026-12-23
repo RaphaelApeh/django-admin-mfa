@@ -1,0 +1,52 @@
+<div id="content-main" class="mfa-auth">
+  <h1>{% translate "Two-Factor Authentication" %}</h1>
+  <p>{% blocktranslate %}Your account is protected by two-factor authentication. Please enter an authenticator code:{% endblocktranslate %}</p>
+
+  {% url 'mfa_authenticate' as action_url %}
+  <form method="post" action="{{ action_url }}" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+    {% for field in form.visible_fields %}
+      <div class="mfa-field">
+        {{ field.errors }}
+        <label class="mfa-hidden-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+      </div>
+    {% endfor %}
+    <button type="submit" class="button default mfa-btn">{% translate "Sign In" %}</button>
+    {% if "webauthn" not in MFA_SUPPORTED_TYPES %}
+      <button type="submit" form="logout-from-stage" class="button mfa-btn mfa-secondary">{% translate "Cancel" %}</button>
+    {% endif %}
+  </form>
+
+  {% if "webauthn" in MFA_SUPPORTED_TYPES %}
+    <div class="mfa-alternatives">
+      <h2>{% translate "Alternative options" %}</h2>
+      <button type="button" form="webauthn_form" id="mfa_webauthn_authenticate" class="button mfa-btn mfa-secondary">{% translate "Use a security key" %}</button>
+      <button type="submit" form="logout-from-stage" class="button mfa-btn mfa-secondary">{% translate "Cancel" %}</button>
+    </div>
+
+    <form id="webauthn_form" method="post" action="{{ action_url }}">
+      {% csrf_token %}
+      {{ webauthn_form.non_field_errors }}
+      {{ webauthn_form.credential.errors }}
+      {% for field in webauthn_form.hidden_fields %}{{ field }}{% endfor %}
+    </form>
+
+    {{ js_data|json_script:"js_data" }}
+    {% include "mfa/webauthn/snippets/scripts.html" %}
+    <script data-allauth-onload="allauth.webauthn.forms.authenticateForm" type="application/json">{
+      "ids": {
+        "authenticate": "mfa_webauthn_authenticate",
+        "credential": "{{ webauthn_form.credential.auto_id }}",
+        "data": "js_data"
+      }
+    }</script>
+  {% endif %}
+
+  <form id="logout-from-stage" method="post" action="{% url 'account_logout' %}">
+    <input type="hidden" name="next" value="{% url 'account_login' %}">
+    {% csrf_token %}
+  </form>
+</div>

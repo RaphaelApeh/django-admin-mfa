@@ -7,7 +7,10 @@ from .base import BaseBackend
 
 class AllauthBackend(BaseBackend):
 
+    name = "allauth"
     model = Authenticator
+    index_template = "admin/mfa/backends/allauth/index.html"
+    authentication_template = "admin/mfa/backends/allauth/authentication.html"
 
     def is_enabled(self, user, opt=None):
         return is_mfa_enabled(user, opt)

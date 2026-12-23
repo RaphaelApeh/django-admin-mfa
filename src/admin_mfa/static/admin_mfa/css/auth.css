@@ -1,0 +1,11 @@
+.login #content { padding: 20px; }
+.mfa-auth h1 { margin: 0 0 8px; font-size: 1.25rem; }
+.mfa-auth h2 { margin: 0 0 12px; padding: 0; font-size: 0.875rem; text-align: center; color: var(--body-quiet-color); }
+.mfa-auth .mfa-field { margin-bottom: 14px; }
+.mfa-auth .mfa-field input { box-sizing: border-box; width: 100%; padding: 10px; font-size: 1.125rem; text-align: center; }
+.mfa-auth .mfa-btn { display: block; box-sizing: border-box; width: 100%; margin: 0 0 8px; padding: 10px 15px; cursor: pointer; }
+.mfa-auth .mfa-secondary { background: transparent; color: var(--body-fg); border: 1px solid var(--border-color); }
+.mfa-auth .mfa-secondary:hover, .mfa-auth .mfa-secondary:focus { background: var(--darkened-bg); }
+.mfa-auth .mfa-btn:focus-visible { outline: 2px solid var(--link-fg); outline-offset: 2px; }
+.mfa-alternatives { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--hairline-color); }
+.mfa-hidden-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

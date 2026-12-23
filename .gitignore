@@ -15,5 +15,3 @@ docs/_build/
 .tox/
 .DS_Store
 MANIFEST.in
-project
-project-*

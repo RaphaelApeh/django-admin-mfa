@@ -20,7 +20,8 @@ class MfaAdminSite(admin.AdminSite):
     def each_context(self, request):
         ret = super().each_context(request)
         ret.update({
-            "is_configured": get_backend().is_configured(request)
+            "mfa_backend": get_backend(request),
+            "is_configured": get_backend(request).is_configured(request)
         })
         return ret
 
@@ -52,20 +53,25 @@ class MfaAdminSite(admin.AdminSite):
     def mfa_index_view(self, request, **kwargs):
         extra_context = get_backend().extra_context(request)
         defualt = {
-            **self.each_context(request),
-            **extra_context,
-            "template_name": self.mfa_index_template
+            "extra_context": {
+                **self.each_context(request),
+                **extra_context
+            },
+            "template_name": settings.TEMPLATES.get("index") or self.mfa_index_template
         }
         request.current_app = self.name
         return get_backend().index_view(request, defualt, **kwargs)
 
-    @login_required
+    @method_decorator(login_required)
     def mfa_authentication_view(self, request, **kwargs):
         extra_context = get_backend().extra_context(request)
         defualt = {
-            **self.each_context(request),
-            **extra_context,
-            "template_name": self.mfa_authentication_template
+            "extra_context": {
+                **self.each_context(request),
+                **extra_context,
+            },
+            "template_name": settings.TEMPLATES.get("authentication") or \
+                self.mfa_authentication_template
         }
         request.current_app = self.name
         return get_backend().authentication_view(request, defualt, kwargs)
