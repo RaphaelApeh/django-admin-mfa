@@ -15,12 +15,20 @@ Welcome to the documentation for django-admin-mfa.
 Django Admin MFA is a reusable Django application that adds an additional layer of security to the Django administration interface.
 
 .. toctree::
-   :maxdepth: 1
+   :maxdepth: 2
+   :hidden:
    :caption: Contents:
    
    installation
    settings
    template
-   backends
    contributing
    outro
+
+.. toctree::
+   :maxdepth: 2
+   :hidden:
+   :caption: Backends:
+
+   backends/index
+   backends/base
