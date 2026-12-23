@@ -20,6 +20,6 @@ Override the defualt templates:
         ADMIN_MFA = {
         "TEMPLATES": {
                 "index": "path/to/template.html",
-                ...
+                "authentication": "..."
             }
         }

@@ -8,9 +8,9 @@ Configure Django Admin MFA in your project's ``settings.py``.
     .. code-block:: python
 
         ADMIN_MFA = {
-        "BACKEND": "admin_mfa.backends.mfa.Mfa2Backend", # defualt
+        "BACKEND": None,
         "REQUIRED": True,
         "ISSUER": None,
-        "METHODS", ("totp",),
+        "METHODS": ("totp",),
         "TEMPLATES": {}
         }

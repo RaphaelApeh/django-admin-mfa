@@ -1,8 +1,7 @@
 API Reference
 -------------
 
-BaseBackend
------------
+``BaseBackend``
 
 .. py:class:: BaseBackend
 
