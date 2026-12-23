@@ -1,10 +1,7 @@
 {% extends "admin/base.html" %}
 {% load i18n %}
 
-{% block nav-global %}
-    {% if is_configured %}
-        <nav aria-label="{% translate 'Admin MFA' %}">
-            <a href="{% url 'admin:mfa_activation' %}">{% tranlate "Activate" %}</a>
-        </nav>
-    {% endif %}
+{% block userlinks %}
+    <a href="{% url 'admin:mfa_index' %}">{% translate "Mfa" %}</a> /
+    {{block.super}}
 {% endblock %}

@@ -7,10 +7,12 @@ class AdminMfaApp(AppConfig):
     default = True
 
     def ready(self):
-        from django.contrib.admin import site
+        from django.contrib import admin
 
         from .admin import MfaAdminSite
         site = MfaAdminSite()
+        admin.site = site
+        admin.sites.site = site
 
 
 class SimpleApp(AppConfig):

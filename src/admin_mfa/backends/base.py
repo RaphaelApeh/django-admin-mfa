@@ -22,13 +22,6 @@ class BaseBackend(abc.ABC):
         f"model attribute is required to use {type(self).__qualname__:!r}.get_model()"
         return self.model
 
-    @abc.abstractmethod
-    def process_verification(self, request, **kwargs) -> HttpResponse:
-
-        raise ImproperlyConfigured(
-            f"{self.get_name()}.process_verification() is not implemented."
-        )
-
     def extra_context(self, request):
         return {}
 
@@ -40,7 +33,7 @@ class BaseBackend(abc.ABC):
     def authentication_view(self, request, defualt=None, **kwargs):
         ...
 
-    def is_configured(request):
+    def is_configured(self, request):
         return True
 
     def get_name(self) -> str:

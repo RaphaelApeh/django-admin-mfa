@@ -13,10 +13,17 @@ INSTALLED_APPS = [
     "allauth.mfa",
 ]
 
+ALLOWED_HOSTS = ["localhost"]
+
 SECRET_KEY = "not_a_good_secret_key"
+
 ROOT_URLCONF = "tests.project.urls"
+
 DEBUG = True
+
 STATIC_URL = "static/"
+
+SITE_ID = 1
 
 TEMPLATES = [
     {
@@ -74,5 +81,5 @@ AUTHENTICATION_BACKENDS = (
 
 ADMIN_MFA = {
     "BACKEND": "admin_mfa.backends.allauth.AllauthBackend",
-    "REQUIRED": True
+    "REQUIRED": False
 }

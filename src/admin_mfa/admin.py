@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseRedirect
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
+from django.utils.decorators import method_decorator
 
 from .backends import get_backend
 from .conf import settings
@@ -27,7 +28,7 @@ class MfaAdminSite(admin.AdminSite):
         if not super().has_permission(request):
             return False
         if request.path == \
-            reverse("admin:mfa_activation", current_app=self.name):
+            reverse("admin:mfa_index", current_app=self.name):
             return True
         if settings.REQUIRED:
             # TODO: add a is_verified method to check if the user has mfa activated.
@@ -37,18 +38,17 @@ class MfaAdminSite(admin.AdminSite):
     def login(self, request, extra_context=None):
         # TODO: NOT SURE
         if request.method == "GET" and self.has_permission(request):
-            return HttpResponseRedirect(reverse("admin:mfa_activation", current_app=self.name))
+            return HttpResponseRedirect(reverse("admin:mfa_index", current_app=self.name))
         return super().login(request, extra_context)            
 
-    @property
-    def urls(self):
+    def get_urls(self):
         my_urls = [
             path("mfa/", self.admin_view(self.mfa_index_view), name="mfa_index"),
             path("mfa/authenticate/", self.admin_view(self.mfa_authentication_view), name="mfa_authenticate")
         ]
-        return super().urls + my_urls
+        return my_urls + super().get_urls()
 
-    @login_required
+    @method_decorator(login_required)
     def mfa_index_view(self, request, **kwargs):
         extra_context = get_backend().extra_context(request)
         defualt = {
