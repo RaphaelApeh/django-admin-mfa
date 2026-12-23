@@ -6,25 +6,18 @@
 > [!NOTE]
 > This project is currently in development.
 
-Add multi-factor authentication to the admin panel.
+Add multi-factor authentication to the admin site.
 
-```sh
-pip install django-admin-mfa
-# use django allauth
-pip install django-admin-mfa[allauth]
-# django mfa
-pip install django-admin-mfa[mfa]
-# two factor
-pip install django-admin-mfa[2fa]
-```
+## Documentation
 
-# Quickstart
+Please see [django-admin-mfa.readthedocs.io](http://django-admin-mfa.readthedocs.io/en/latest/).
 
-```py
-INSTALLED_APPS = [
-    ...
-    "admin_mfa", # before django admin
-    "django.contrib.admin",
-    ...
-]
-```
+## Contribute
+
+Read the [contribution guide](CONTRIBUTING.md).
+
+## License
+
+This project is license under the ISC license.
+
+Please star 🌟 the repo.
