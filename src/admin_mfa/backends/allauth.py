@@ -4,6 +4,8 @@ from allauth.mfa.recovery_codes import views as recovery_views
 from allauth.mfa.totp import views as totp_views
 from allauth.mfa.utils import is_mfa_enabled
 from allauth.mfa.stages import AuthenticateStage
+from allauth.account.utils import perform_login as allauth_perform_login
+from allauth.account.internal.flows.login import  record_authentication
 from allauth.account.internal.decorators import login_stage_required
 from django.http import HttpResponseRedirect
 from django.utils.decorators import method_decorator
@@ -80,3 +82,11 @@ class AllauthBackend(BaseBackend):
 
     def generate_recovery_code_view(self, request, default=None, **kwargs):
         return self._set_view(recovery_views.GenerateRecoveryCodesView, request, default, **kwargs)
+
+    def perform_login(self, request, user, redirect_url=None):
+        record_authentication(request, user, method="password") # TODO: ref url
+        ret = allauth_perform_login(request, user, redirect_url)
+        if not self.is_enabled(user):
+            return ret
+        return HttpResponseRedirect(reverse("admin:mfa_authenticate"))
+

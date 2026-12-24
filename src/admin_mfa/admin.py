@@ -9,6 +9,7 @@ from django.utils.decorators import method_decorator
 from .backends import get_backend
 from .conf import settings
 from .forms import MfaVerificationForm  # noqa
+from .views import AdminMfaLoginView
 
 
 class MfaAdminSite(admin.AdminSite):
@@ -42,14 +43,19 @@ class MfaAdminSite(admin.AdminSite):
         return True
     
     def login(self, request, extra_context=None):
-        # if request.method == "GET" and (request.user.is_authenticated and not get_backend().is_enabled(request.user)):
-        #     return HttpResponseRedirect(reverse("admin:mfa_authenticate", current_app=self.name))
-        return super().login(request, extra_context)            
+        context = {
+            "extra_context": {
+                **(extra_context or {}),
+                **self.each_context(request),
+            },
+            "template_name": self.login_template
+        }
+        return AdminMfaLoginView.as_view(**context)(request)
 
     def get_urls(self):
         my_urls = [
             path("mfa/", self.admin_view(self.mfa_index_view), name="mfa_index"),
-            path("mfa/authenticate/", self.admin_view(self.mfa_authentication_view), name="mfa_authenticate"),
+            path("mfa/authenticate/", self.mfa_authentication_view, name="mfa_authenticate"),
             path("mfa/reauthenticate/", self.admin_view(self.mfa_reauthenticate_view), name="mfa_reauthenticate"),
             path("mfa/activate/", self.admin_view(self.mfa_activate_view), name="mfa_activate"),
             path("mfa/deactivate/", self.admin_view(self.mfa_deactivate_view), name="mfa_deactivate"),
@@ -60,7 +66,6 @@ class MfaAdminSite(admin.AdminSite):
         ]
         return my_urls + super().get_urls()
 
-    @method_decorator(login_required)
     def mfa_index_view(self, request, **kwargs):
         extra_context = get_backend().extra_context(request)
         default = {
@@ -73,7 +78,6 @@ class MfaAdminSite(admin.AdminSite):
         request.current_app = self.name
         return get_backend().index_view(request, default, **kwargs)
 
-    @method_decorator(login_required)
     def mfa_authentication_view(self, request, **kwargs):
         extra_context = get_backend().extra_context(request)
         default = {
