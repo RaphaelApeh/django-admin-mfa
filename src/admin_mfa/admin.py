@@ -18,8 +18,8 @@ class MfaAdminSite(admin.AdminSite):
     mfa_activate_template = "admin/mfa/activate.html"
     mfa_deactivate_template = "admin/mfa/deactivate.html"
     mfa_reauthenticate_template = ""
-    mfa_recovery_codes_template = ""
-    mfa_generate_recovery_template = ""
+    mfa_recovery_codes_template = "admin/mfa/recovery_codes.html"
+    mfa_generate_recovery_template = "admin/mfa/recovery_code_gen.html"
     verification_form = MfaVerificationForm
 
     def each_context(self, request):
@@ -42,8 +42,8 @@ class MfaAdminSite(admin.AdminSite):
         return True
     
     def login(self, request, extra_context=None):
-        if request.method == "GET" and (request.user.is_authenticated and not get_backend().is_enabled(request.user)):
-            return HttpResponseRedirect(reverse("admin:mfa_authenticate", current_app=self.name))
+        # if request.method == "GET" and (request.user.is_authenticated and not get_backend().is_enabled(request.user)):
+        #     return HttpResponseRedirect(reverse("admin:mfa_authenticate", current_app=self.name))
         return super().login(request, extra_context)            
 
     def get_urls(self):
@@ -134,7 +134,8 @@ class MfaAdminSite(admin.AdminSite):
                 **extra_context,
             },
             "template_name": settings.TEMPLATES.get("deactivate") or \
-                self.mfa_deactivate_template
+                self.mfa_deactivate_template,
+            "success_url": reverse("admin:mfa_index", current_app=self.name)
         }
         request.current_app = self.name
         return get_backend().totp_deactivate_view(request, default, **kwargs)

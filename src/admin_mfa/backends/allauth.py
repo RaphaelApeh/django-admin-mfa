@@ -24,6 +24,7 @@ class AllauthBackend(BaseBackend):
     index_template = "admin/mfa/backends/allauth/index.html"
     authentication_template = "admin/mfa/backends/allauth/authentication.html"
     activate_form_template = "admin/mfa/backends/allauth/activate_form.html"
+    recovery_code_template = "admin/mfa/backends/allauth/recovery_codes.html"
 
     def is_enabled(self, user, opt=None):
         return is_mfa_enabled(user, opt)

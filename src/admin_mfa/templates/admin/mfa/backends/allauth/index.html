@@ -60,7 +60,7 @@
           <a class="button mfa-primary" href="{% url 'admin:index' %}">{% translate "View" %}</a>
           <a class="button" href="{% url 'admin:mfa_download_recovery' %}">{% translate "Download" %}</a>
         {% endif %}
-        <a class="button" href="{% url 'admin:index' %}">{% translate "Generate" %}</a>
+        <a class="button" href="{% url 'admin:mfa_recovery_generate' %}">{% translate "Generate" %}</a>
       </div>
       {% endif %}
     </div>

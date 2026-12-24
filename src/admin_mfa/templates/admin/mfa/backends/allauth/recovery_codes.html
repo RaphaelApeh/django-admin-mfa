@@ -1,0 +1,32 @@
+{% load i18n static %}
+
+<div id="content-main" class="recovery">
+    <div class="module">
+        <h2>{% translate "Your codes" %}</h2>
+        <p>
+            {% blocktranslate count unused_count=unused_codes|length %}There is {{ unused_count }} out of {{ total_count }} recovery codes available.{% plural %}There are {{ unused_count }} out of {{ total_count }} recovery codes available.{% endblocktranslate %}
+        </p>
+
+        {% if can_view_codes %}
+            <label for="recovery_codes">{% trans "Unused codes" %}</label>
+            <textarea id="recovery_codes" rows="{{ unused_codes|length }}" readonly>{% for code in unused_codes %}{% if not forloop.first %}
+{% endif %}{{ code }}{% endfor %}</textarea>
+        {% endif %}
+
+        <div class="recovery-actions">
+            {% if can_download_codes %}
+                <a class="button" href="{% url 'admin:mfa_download_recovery' %}">{% translate "Download codes" %}</a>
+            {% endif %}
+            {% if can_generate_codes %}
+                <a class="button" href="{% url 'admin:mfa_recovery_generate' %}">{% translate "Generate new codes" %}</a>
+            {% endif %}
+        </div>
+
+        {% if MFA_RECOVERY_CODES_SHOW_ONCE and can_view_codes %}
+            <div class="recovery-confirm">
+                <input type="checkbox" id="codes_saved">
+                <label for="codes_saved" class="vCheckboxLabel">{% translate "I have saved my recovery codes" %}</label>
+            </div>
+        {% endif %}
+    </div>
+</div>
