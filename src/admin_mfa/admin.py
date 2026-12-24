@@ -19,6 +19,7 @@ class MfaAdminSite(admin.AdminSite):
     mfa_deactivate_template = "admin/mfa/deactivate.html"
     mfa_reauthenticate_template = ""
     mfa_recovery_codes_template = ""
+    mfa_generate_recovery_template = ""
     verification_form = MfaVerificationForm
 
     def each_context(self, request):
@@ -41,9 +42,8 @@ class MfaAdminSite(admin.AdminSite):
         return True
     
     def login(self, request, extra_context=None):
-        # TODO: NOT SURE
-        if request.method == "GET" and self.has_permission(request):
-            return HttpResponseRedirect(reverse("admin:mfa_index", current_app=self.name))
+        if request.method == "GET" and (request.user.is_authenticated and not get_backend().is_enabled(request.user)):
+            return HttpResponseRedirect(reverse("admin:mfa_authenticate", current_app=self.name))
         return super().login(request, extra_context)            
 
     def get_urls(self):
@@ -55,7 +55,8 @@ class MfaAdminSite(admin.AdminSite):
             path("mfa/deactivate/", self.admin_view(self.mfa_deactivate_view), name="mfa_deactivate"),
 
             path("mfa/recovery_codes/", self.admin_view(self.mfa_recovery_codes_view), name="mfa_recovery_codes"),
-            path("mfa/recovery_codes/download/", self.admin_view(self.mfa_download_recovery_view), name="mfa_download_recovery")
+            path("mfa/recovery_codes/download/", self.admin_view(self.mfa_download_recovery_view), name="mfa_download_recovery"),
+            path("mfa/recovery_codes/generate/", self.admin_view(self.mfa_generate_recovery_code_view), name="mfa_recovery_generate")
         ]
         return my_urls + super().get_urls()
 
@@ -138,6 +139,19 @@ class MfaAdminSite(admin.AdminSite):
         request.current_app = self.name
         return get_backend().totp_deactivate_view(request, default, **kwargs)
 
-    def mfa_download_recovery_view(self, request, **kwargs):
+    def mfa_download_recovery_view(self, request):
         request.current_app = self.name
-        return get_backend().download_recovery_view(request, None, **kwargs)
+        return get_backend().download_recovery_view(request, None)
+
+    def mfa_generate_recovery_code_view(self, request, **kwargs):
+        extra_context = get_backend().extra_context(request)
+        default = {
+            "extra_context": {
+                **self.each_context(request),
+                **extra_context,
+            },
+            "template_name": settings.TEMPLATES.get("generate") or \
+                self.mfa_generate_recovery_template
+        }
+        request.current_app = self.name
+        return get_backend().generate_recovery_code_view(request, default, **kwargs)

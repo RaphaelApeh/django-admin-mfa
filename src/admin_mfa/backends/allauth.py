@@ -1,10 +1,10 @@
-from django.urls import reverse
-from django.shortcuts import redirect
 from allauth.mfa.base import views
 from allauth.mfa.models import Authenticator
-from allauth.mfa.utils import is_mfa_enabled
 from allauth.mfa.recovery_codes import views as recovery_views
 from allauth.mfa.totp import views as totp_views
+from allauth.mfa.utils import is_mfa_enabled
+from django.shortcuts import redirect
+from django.urls import reverse
 
 from .base import BaseBackend
 

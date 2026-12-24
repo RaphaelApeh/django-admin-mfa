@@ -81,5 +81,5 @@ AUTHENTICATION_BACKENDS = (
 
 ADMIN_MFA = {
     "BACKEND": "admin_mfa.backends.allauth.AllauthBackend",
-    "REQUIRED": False
+    "REQUIRED": True
 }
