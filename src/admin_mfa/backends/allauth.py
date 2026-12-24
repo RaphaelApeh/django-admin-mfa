@@ -3,6 +3,10 @@ from allauth.mfa.models import Authenticator
 from allauth.mfa.recovery_codes import views as recovery_views
 from allauth.mfa.totp import views as totp_views
 from allauth.mfa.utils import is_mfa_enabled
+from allauth.mfa.stages import AuthenticateStage
+from allauth.account.internal.decorators import login_stage_required
+from django.http import HttpResponseRedirect
+from django.utils.decorators import method_decorator
 from django.shortcuts import redirect
 from django.urls import reverse
 
@@ -13,8 +17,29 @@ class AdminMfaActivateTOTPView(totp_views.ActivateTOTPView):
 
     def get_success_url(self):
         if self.did_generate_recovery_codes:
-            return reverse("admin:mfa_recovery_codes") # TODO
+            return reverse("admin:mfa_recovery_codes")
         return reverse("admin:index")
+
+
+@method_decorator(
+    login_stage_required(stage=AuthenticateStage.key, redirect_urlname="admin:login"),
+    name="dispatch",
+)
+class AdminMfaAuthenticateView(views.AuthenticateView):
+
+
+    def dispatch(self, request, *args, **kwargs):
+        self.stage = request._login_stage  # type:ignore[attr-defined]
+        if not is_mfa_enabled(
+            self.stage.login.user,
+            [Authenticator.Type.TOTP, Authenticator.Type.WEBAUTHN],
+        ):
+            return HttpResponseRedirect(reverse("admin:login"))   
+        return super().dispatch(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        super().form_valid(form)
+        return HttpResponseRedirect(reverse("admin:index"))
 
 
 class AllauthBackend(BaseBackend):
@@ -36,13 +61,7 @@ class AllauthBackend(BaseBackend):
         return self._set_view(views.IndexView, request, default, **kwargs)
 
     def authentication_view(self, request, default=None, **kwargs):
-        # override the defualt allauth redirect url.
-        if not self.is_enabled(
-                    request.user,
-                    [Authenticator.Type.TOTP, Authenticator.Type.WEBAUTHN]
-                ):
-            return redirect("admin:login")    
-        return self._set_view(views.AuthenticateView, request, default, **kwargs)
+        return self._set_view(AdminMfaAuthenticateView, request, default, **kwargs)
 
     def reauthenticate_view(self, request, default=None, **kwargs):
         return self._set_view(views.ReauthenticateView, request, default, **kwargs)
