@@ -1,16 +1,16 @@
+from allauth.account.internal.decorators import login_stage_required
+from allauth.account.internal.flows.login import record_authentication
+from allauth.account.utils import perform_login as allauth_perform_login
 from allauth.mfa.base import views
 from allauth.mfa.models import Authenticator
 from allauth.mfa.recovery_codes import views as recovery_views
+from allauth.mfa.stages import AuthenticateStage
 from allauth.mfa.totp import views as totp_views
 from allauth.mfa.utils import is_mfa_enabled
-from allauth.mfa.stages import AuthenticateStage
-from allauth.account.utils import perform_login as allauth_perform_login
-from allauth.account.internal.flows.login import  record_authentication
-from allauth.account.internal.decorators import login_stage_required
 from django.http import HttpResponseRedirect
-from django.utils.decorators import method_decorator
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils.decorators import method_decorator
 
 from .base import BaseBackend
 
