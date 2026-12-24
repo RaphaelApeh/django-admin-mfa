@@ -1,0 +1,27 @@
+{% load i18n %}
+
+<form method="post" action="{% url 'admin:mfa_activate' %}" novalidate>
+{% csrf_token %}
+<div class="module">
+    <img class="mfa-qr" src="{{ totp_svg_data_uri }}" alt="{{ form.secret }}">
+
+    <div class="mfa-field">
+    <label for="authenticator_secret">{% translate "Authenticator secret" %}</label>
+    <input class="mfa-secret" id="authenticator_secret" type="text" value="{{ form.secret }}" readonly>
+    <p class="help">{% translate "You can store this secret and use it to reinstall your authenticator app at a later time." %}</p>
+    </div>
+
+    {{ form.non_field_errors }}
+    {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+    {% for field in form.visible_fields %}
+    <div class="mfa-field">
+        {{ field.errors }}
+        {{ field.label_tag }}
+        {{ field }}
+        {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+    </div>
+    {% endfor %}
+
+    <button type="submit" class="button default">{% translate "Activate" %}</button>
+</div>
+</form>

@@ -15,6 +15,10 @@ class MfaAdminSite(admin.AdminSite):
 
     mfa_index_template = "admin/mfa/index.html"
     mfa_authentication_template = "admin/mfa/authentication.html"
+    mfa_activate_template = "admin/mfa/activate.html"
+    mfa_deactivate_template = "admin/mfa/deactivate.html"
+    mfa_reauthenticate_template = ""
+    mfa_recovery_codes_template = ""
     verification_form = MfaVerificationForm
 
     def each_context(self, request):
@@ -45,7 +49,13 @@ class MfaAdminSite(admin.AdminSite):
     def get_urls(self):
         my_urls = [
             path("mfa/", self.admin_view(self.mfa_index_view), name="mfa_index"),
-            path("mfa/authenticate/", self.admin_view(self.mfa_authentication_view), name="mfa_authenticate")
+            path("mfa/authenticate/", self.admin_view(self.mfa_authentication_view), name="mfa_authenticate"),
+            path("mfa/reauthenticate/", self.admin_view(self.mfa_reauthenticate_view), name="mfa_reauthenticate"),
+            path("mfa/activate/", self.admin_view(self.mfa_activate_view), name="mfa_activate"),
+            path("mfa/deactivate/", self.admin_view(self.mfa_deactivate_view), name="mfa_deactivate"),
+
+            path("mfa/recovery_codes/", self.admin_view(self.mfa_recovery_codes_view), name="mfa_recovery_codes"),
+            path("mfa/recovery_codes/download/", self.admin_view(self.mfa_download_recovery_view), name="mfa_download_recovery")
         ]
         return my_urls + super().get_urls()
 
@@ -76,3 +86,58 @@ class MfaAdminSite(admin.AdminSite):
         request.current_app = self.name
         return get_backend().authentication_view(request, default, **kwargs)
 
+    def mfa_reauthenticate_view(self, request, **kwargs):
+        extra_context = get_backend().extra_context(request)
+        default = {
+            "extra_context": {
+                **self.each_context(request),
+                **extra_context,
+            },
+            "template_name": settings.TEMPLATES.get("reauthenticate") or \
+                self.mfa_reauthenticate_template
+        }
+        request.current_app = self.name
+        return get_backend().reauthenticate_view(request, default, **kwargs)
+
+    def mfa_activate_view(self, request, **kwargs):
+        extra_context = get_backend().extra_context(request)
+        default = {
+            "extra_context": {
+                **self.each_context(request),
+                **extra_context,
+            },
+            "template_name": settings.TEMPLATES.get("activate") or \
+                self.mfa_activate_template
+        }
+        request.current_app = self.name
+        return get_backend().totp_activate_view(request, default, **kwargs)
+
+    def mfa_recovery_codes_view(self, request, **kwargs):
+        extra_context = get_backend().extra_context(request)
+        default = {
+            "extra_context": {
+                **self.each_context(request),
+                **extra_context,
+            },
+            "template_name": settings.TEMPLATES.get("recovery_codes") or \
+                self.mfa_recovery_codes_template
+        }
+        request.current_app = self.name
+        return get_backend().recovery_codes_view(request, default, **kwargs)
+
+    def mfa_deactivate_view(self, request, **kwargs):
+        extra_context = get_backend().extra_context(request)
+        default = {
+            "extra_context": {
+                **self.each_context(request),
+                **extra_context,
+            },
+            "template_name": settings.TEMPLATES.get("deactivate") or \
+                self.mfa_deactivate_template
+        }
+        request.current_app = self.name
+        return get_backend().totp_deactivate_view(request, default, **kwargs)
+
+    def mfa_download_recovery_view(self, request, **kwargs):
+        request.current_app = self.name
+        return get_backend().download_recovery_view(request, None, **kwargs)

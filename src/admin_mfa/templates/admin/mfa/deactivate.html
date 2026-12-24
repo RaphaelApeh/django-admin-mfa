@@ -1,0 +1,36 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{% translate "Deactivate Authenticator App" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block bodyclass %}{{ block.super }} delete-confirmation{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'admin_mfa/css/base.css' %}">
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">{% translate "Home" %}</a>
+  &rsaquo; <a href="{% url 'admin:mfa_index' %}">{% translate "Two-Factor Authentication" %}</a>
+  &rsaquo; {% translate "Deactivate Authenticator App" %}
+</div>
+{% endblock %}
+
+{% block content_title %}<h1>{% translate "Deactivate Authenticator App" %}</h1>{% endblock %}
+
+{% block content %}
+<div id="content-main" class="mfa-deactivate">
+  <p>{% blocktranslate %}You are about to deactivate authenticator app based authentication. Are you sure?{% endblocktranslate %}</p>
+
+  <form method="post" action="{% url 'admin:mfa_deactivate' %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="mfa-actions">
+      <button type="submit" class="button mfa-danger">{% translate "Deactivate" %}</button>
+      <a class="button cancel-link" href="{% url 'admin:mfa_index' %}">{% translate "Cancel" %}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

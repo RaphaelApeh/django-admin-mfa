@@ -1,3 +1,5 @@
+from django.urls import reverse
+from django.shortcuts import redirect
 from allauth.mfa.base import views
 from allauth.mfa.models import Authenticator
 from allauth.mfa.utils import is_mfa_enabled
@@ -7,12 +9,21 @@ from allauth.mfa.totp import views as totp_views
 from .base import BaseBackend
 
 
+class AdminMfaActivateTOTPView(totp_views.ActivateTOTPView):
+
+    def get_success_url(self):
+        if self.did_generate_recovery_codes:
+            return reverse("admin:mfa_recovery_codes") # TODO
+        return reverse("admin:index")
+
+
 class AllauthBackend(BaseBackend):
 
     name = "allauth"
     model = Authenticator
     index_template = "admin/mfa/backends/allauth/index.html"
     authentication_template = "admin/mfa/backends/allauth/authentication.html"
+    activate_form_template = "admin/mfa/backends/allauth/activate_form.html"
 
     def is_enabled(self, user, opt=None):
         return is_mfa_enabled(user, opt)
@@ -23,16 +34,28 @@ class AllauthBackend(BaseBackend):
     def index_view(self, request, default=None, **kwargs):
         return self._set_view(views.IndexView, request, default, **kwargs)
 
-    def authentication_view(self, request, default=None, **kwargs):        
+    def authentication_view(self, request, default=None, **kwargs):
+        # override the defualt allauth redirect url.
+        if not self.is_enabled(
+                    request.user,
+                    [Authenticator.Type.TOTP, Authenticator.Type.WEBAUTHN]
+                ):
+            return redirect("admin:login")    
         return self._set_view(views.AuthenticateView, request, default, **kwargs)
 
+    def reauthenticate_view(self, request, default=None, **kwargs):
+        return self._set_view(views.ReauthenticateView, request, default, **kwargs)
+
     def totp_activate_view(self, request, default=None, **kwargs):
-        return self._set_view(totp_views.ActivateTOTPView, request, default, **kwargs)
+        return self._set_view(AdminMfaActivateTOTPView, request, default, **kwargs)
 
     def totp_deactivate_view(self, request, default=None, **kwargs):
         return self._set_view(totp_views.DeactivateTOTPView, request, default, **kwargs)
 
-    def download_recovery_views(self, request, default=None, **kwargs):
+    def recovery_codes_view(self, request, default=None, **kwargs):
+        return self._set_view(recovery_views.ViewRecoveryCodesView, request, default, **kwargs)
+
+    def download_recovery_view(self, request, default=None, **kwargs):
         return self._set_view(recovery_views.DownloadRecoveryCodesView, request, default, **kwargs)
 
     def generate_recovery_code_view(self, request, default=None, **kwargs):

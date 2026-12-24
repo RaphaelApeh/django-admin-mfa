@@ -8,12 +8,12 @@
       {% if authenticators.totp %}
         <p class="mfa-status is-on">{% translate "Authentication using an authenticator app is active." %}</p>
         <div class="mfa-actions">
-          <a class="button mfa-danger" href="{% url 'admin:index' %}">{% translate "Deactivate" %}</a>
+          <a class="button mfa-danger" href="{% url 'admin:mfa_deactivate' %}">{% translate "Deactivate" %}</a>
         </div>
       {% else %}
         <p class="mfa-status">{% translate "An authenticator app is not active." %}</p>
         <div class="mfa-actions">
-          <a class="button mfa-primary" href="{% url 'admin:index' %}">{% translate "Activate" %}</a>
+          <a class="button mfa-primary" href="{% url 'admin:mfa_activate' %}">{% translate "Activate" %}</a>
         </div>
       {% endif %}
     </div>
@@ -58,7 +58,7 @@
       <div class="mfa-actions">
         {% if authenticators.recovery_codes and unused_count > 0 and not MFA_RECOVERY_CODES_SHOW_ONCE %}
           <a class="button mfa-primary" href="{% url 'admin:index' %}">{% translate "View" %}</a>
-          <a class="button" href="{% url 'admin:index' %}">{% translate "Download" %}</a>
+          <a class="button" href="{% url 'admin:mfa_download_recovery' %}">{% translate "Download" %}</a>
         {% endif %}
         <a class="button" href="{% url 'admin:index' %}">{% translate "Generate" %}</a>
       </div>
