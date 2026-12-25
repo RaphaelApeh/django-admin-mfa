@@ -1,4 +1,5 @@
 from two_factor import views
+from django_otp import user_has_device
 
 from .base  import BaseBackend
 
@@ -13,7 +14,11 @@ class TwoFactorBackend(BaseBackend):
 
 
     def is_enabled(self, user, opt=None):
-        pass
+        if hasattr(user, "is_verified"):
+            return user.is_verified()
+        if opt is None:
+            opt = True
+        return user_has_device(user, confirmed=opt)
 
     def index_view(self, request, default=None, **kwargs):
         return self._set_view(views.ProfileView, request, default, **kwargs)
