@@ -1,14 +1,8 @@
 from django.contrib import admin
-from django.contrib.auth import REDIRECT_FIELD_NAME
-from django.contrib.auth.decorators import login_required
-from django.http import HttpResponseRedirect
-from django.template.response import TemplateResponse
 from django.urls import path, reverse
-from django.utils.decorators import method_decorator
 
 from .backends import get_backend
 from .conf import settings
-from .forms import MfaVerificationForm  # noqa
 from .views import AdminMfaLoginView
 
 
@@ -18,10 +12,9 @@ class MfaAdminSite(admin.AdminSite):
     mfa_authentication_template = "admin/mfa/authentication.html"
     mfa_activate_template = "admin/mfa/activate.html"
     mfa_deactivate_template = "admin/mfa/deactivate.html"
-    mfa_reauthenticate_template = ""
+    mfa_reauthenticate_template = "admin/mfa/reauthenticate.html"
     mfa_recovery_codes_template = "admin/mfa/recovery_codes.html"
     mfa_generate_recovery_template = "admin/mfa/recovery_code_gen.html"
-    verification_form = MfaVerificationForm
 
     def each_context(self, request):
         ret = super().each_context(request)
@@ -30,6 +23,18 @@ class MfaAdminSite(admin.AdminSite):
             "is_configured": get_backend(request).is_configured(request)
         })
         return ret
+
+    def mfa_context(self, request, template_name, **kwargs):
+        extra_context = get_backend().extra_context(request)
+        context = {
+            "extra_context": {
+                **self.each_context(request),
+                **extra_context,
+            },
+            "template_name": template_name,
+            **kwargs
+        }
+        return context
 
     def has_permission(self, request):
         if not super().has_permission(request):
@@ -67,80 +72,41 @@ class MfaAdminSite(admin.AdminSite):
         return my_urls + super().get_urls()
 
     def mfa_index_view(self, request, **kwargs):
-        extra_context = get_backend().extra_context(request)
-        default = {
-            "extra_context": {
-                **self.each_context(request),
-                **extra_context
-            },
-            "template_name": settings.TEMPLATES.get("index") or self.mfa_index_template
-        }
+        default = self.mfa_context(request, settings.TEMPLATES.get("index") \
+                                   or self.mfa_index_template)
         request.current_app = self.name
         return get_backend().index_view(request, default, **kwargs)
 
     def mfa_authentication_view(self, request, **kwargs):
-        extra_context = get_backend().extra_context(request)
-        default = {
-            "extra_context": {
-                **self.each_context(request),
-                **extra_context,
-            },
-            "template_name": settings.TEMPLATES.get("authentication") or \
-                self.mfa_authentication_template
-        }
+        default = self.mfa_context(request,  settings.TEMPLATES.get("authentication") or \
+                self.mfa_authentication_template)
         request.current_app = self.name
         return get_backend().authentication_view(request, default, **kwargs)
 
     def mfa_reauthenticate_view(self, request, **kwargs):
-        extra_context = get_backend().extra_context(request)
-        default = {
-            "extra_context": {
-                **self.each_context(request),
-                **extra_context,
-            },
-            "template_name": settings.TEMPLATES.get("reauthenticate") or \
-                self.mfa_reauthenticate_template
-        }
+        default = self.mfa_context(request, settings.TEMPLATES.get("reauthenticate") or \
+                self.mfa_reauthenticate_template)
         request.current_app = self.name
         return get_backend().reauthenticate_view(request, default, **kwargs)
 
     def mfa_activate_view(self, request, **kwargs):
-        extra_context = get_backend().extra_context(request)
-        default = {
-            "extra_context": {
-                **self.each_context(request),
-                **extra_context,
-            },
-            "template_name": settings.TEMPLATES.get("activate") or \
-                self.mfa_activate_template
-        }
+        default = self.mfa_context(request, settings.TEMPLATES.get("activate") or \
+                self.mfa_activate_template)
         request.current_app = self.name
         return get_backend().totp_activate_view(request, default, **kwargs)
 
     def mfa_recovery_codes_view(self, request, **kwargs):
-        extra_context = get_backend().extra_context(request)
-        default = {
-            "extra_context": {
-                **self.each_context(request),
-                **extra_context,
-            },
-            "template_name": settings.TEMPLATES.get("recovery_codes") or \
-                self.mfa_recovery_codes_template
-        }
+        default = self.mfa_context(request, settings.TEMPLATES.get("recovery_codes") or \
+                self.mfa_recovery_codes_template)
         request.current_app = self.name
         return get_backend().recovery_codes_view(request, default, **kwargs)
 
     def mfa_deactivate_view(self, request, **kwargs):
-        extra_context = get_backend().extra_context(request)
-        default = {
-            "extra_context": {
-                **self.each_context(request),
-                **extra_context,
-            },
-            "template_name": settings.TEMPLATES.get("deactivate") or \
+        default = self.mfa_context(
+            request, settings.TEMPLATES.get("deactivate") or \
                 self.mfa_deactivate_template,
-            "success_url": reverse("admin:mfa_index", current_app=self.name)
-        }
+                success_url= reverse("admin:mfa_index", current_app=self.name)
+            )
         request.current_app = self.name
         return get_backend().totp_deactivate_view(request, default, **kwargs)
 
@@ -149,14 +115,10 @@ class MfaAdminSite(admin.AdminSite):
         return get_backend().download_recovery_view(request, None)
 
     def mfa_generate_recovery_code_view(self, request, **kwargs):
-        extra_context = get_backend().extra_context(request)
-        default = {
-            "extra_context": {
-                **self.each_context(request),
-                **extra_context,
-            },
-            "template_name": settings.TEMPLATES.get("generate") or \
+        default = self.mfa_context(
+            request, 
+            settings.TEMPLATES.get("generate") or \
                 self.mfa_generate_recovery_template
-        }
+        )
         request.current_app = self.name
         return get_backend().generate_recovery_code_view(request, default, **kwargs)

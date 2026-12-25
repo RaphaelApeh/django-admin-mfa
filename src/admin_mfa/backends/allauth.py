@@ -8,7 +8,6 @@ from allauth.mfa.stages import AuthenticateStage
 from allauth.mfa.totp import views as totp_views
 from allauth.mfa.utils import is_mfa_enabled
 from django.http import HttpResponseRedirect
-from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.decorators import method_decorator
 
@@ -85,8 +84,9 @@ class AllauthBackend(BaseBackend):
 
     def perform_login(self, request, user, redirect_url=None):
         record_authentication(request, user, method="password") # TODO: ref url
-        ret = allauth_perform_login(request, user, redirect_url)
-        if not self.is_enabled(user):
-            return ret
-        return HttpResponseRedirect(reverse("admin:mfa_authenticate"))
+        allauth_perform_login(request, user, redirect_url)
+        redirect_url = redirect_url or reverse("admin:index")
+        if self.is_enabled(user):
+            redirect_url = reverse("admin:mfa_authenticate")
+        return HttpResponseRedirect(redirect_url)
 
