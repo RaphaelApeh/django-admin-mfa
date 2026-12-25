@@ -11,9 +11,15 @@ class BaseBackend(abc.ABC):
     name = None
     index_template = None
     authentication_template = None
+    activate_form_template = None
+    recovery_code_template = None
+
 
     def __init__(self, request=None):
         self.request = request
+
+    def _set_view(self, view_class, request, default, **kwargs):
+        return view_class.as_view(**(default or {}))(request, **kwargs)
 
     @abc.abstractmethod
     def is_enabled(self, user, opt=None):
@@ -45,6 +51,10 @@ class BaseBackend(abc.ABC):
 
     @abc.abstractmethod
     def download_recovery_view(self, request, default=None, **kwargs):
+        ...
+
+    @abc.abstractmethod
+    def recovery_codes_view(self, request, default=None, **kwargs):
         ...
 
     @abc.abstractmethod

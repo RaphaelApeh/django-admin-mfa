@@ -55,9 +55,6 @@ class AllauthBackend(BaseBackend):
     def is_enabled(self, user, opt=None):
         return is_mfa_enabled(user, opt)
 
-    def _set_view(self, view_class, request, default, **kwargs):
-        return view_class.as_view(**(default or {}))(request, **kwargs)
-
     def index_view(self, request, default=None, **kwargs):
         return self._set_view(views.IndexView, request, default, **kwargs)
 
