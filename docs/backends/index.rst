@@ -15,4 +15,4 @@ Available backends
 
 ``two-factor``
 
-``django-otp``
+``django-mfa``
