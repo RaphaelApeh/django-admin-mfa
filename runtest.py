@@ -11,7 +11,14 @@ def main():
     cmd = args[1]
     try:
         subprocess.run(
-            ["django-admin", cmd, "--settings", "tests.project.settings", "--pythonpath", "."]
+            [
+                "django-admin",
+                cmd,
+                "--settings",
+                "tests.project.settings",
+                "--pythonpath",
+                ".",
+            ]
         )
     except Exception:
         pass

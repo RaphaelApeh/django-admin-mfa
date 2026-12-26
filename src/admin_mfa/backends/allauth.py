@@ -15,7 +15,6 @@ from .base import BaseBackend
 
 
 class AdminMfaActivateTOTPView(totp_views.ActivateTOTPView):
-
     def get_success_url(self):
         if self.did_generate_recovery_codes:
             return reverse("admin:mfa_recovery_codes")
@@ -27,15 +26,13 @@ class AdminMfaActivateTOTPView(totp_views.ActivateTOTPView):
     name="dispatch",
 )
 class AdminMfaAuthenticateView(views.AuthenticateView):
-
-
     def dispatch(self, request, *args, **kwargs):
         self.stage = request._login_stage  # type:ignore[attr-defined]
         if not is_mfa_enabled(
             self.stage.login.user,
             [Authenticator.Type.TOTP, Authenticator.Type.WEBAUTHN],
         ):
-            return HttpResponseRedirect(reverse("admin:login"))   
+            return HttpResponseRedirect(reverse("admin:login"))
         return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
@@ -44,7 +41,6 @@ class AdminMfaAuthenticateView(views.AuthenticateView):
 
 
 class AllauthBackend(BaseBackend):
-
     name = "allauth"
     model = Authenticator
     index_template = "admin/mfa/backends/allauth/index.html"
@@ -71,19 +67,24 @@ class AllauthBackend(BaseBackend):
         return self._set_view(totp_views.DeactivateTOTPView, request, default, **kwargs)
 
     def recovery_codes_view(self, request, default=None, **kwargs):
-        return self._set_view(recovery_views.ViewRecoveryCodesView, request, default, **kwargs)
+        return self._set_view(
+            recovery_views.ViewRecoveryCodesView, request, default, **kwargs
+        )
 
     def download_recovery_view(self, request, default=None, **kwargs):
-        return self._set_view(recovery_views.DownloadRecoveryCodesView, request, default, **kwargs)
+        return self._set_view(
+            recovery_views.DownloadRecoveryCodesView, request, default, **kwargs
+        )
 
     def generate_recovery_code_view(self, request, default=None, **kwargs):
-        return self._set_view(recovery_views.GenerateRecoveryCodesView, request, default, **kwargs)
+        return self._set_view(
+            recovery_views.GenerateRecoveryCodesView, request, default, **kwargs
+        )
 
     def perform_login(self, request, user, redirect_url=None):
-        record_authentication(request, user, method="password") # TODO: ref url
+        record_authentication(request, user, method="password")  # TODO: ref url
         allauth_perform_login(request, user, redirect_url)
         redirect_url = redirect_url or reverse("admin:index")
         if self.is_enabled(user):
             redirect_url = reverse("admin:mfa_authenticate")
         return HttpResponseRedirect(redirect_url)
-

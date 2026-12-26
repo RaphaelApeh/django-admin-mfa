@@ -42,10 +42,7 @@ TEMPLATES = [
 ]
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": "testproject.db"
-    }
+    "default": {"ENGINE": "django.db.backends.sqlite3", "NAME": "testproject.db"}
 }
 
 MIDDLEWARE = (
@@ -55,7 +52,6 @@ MIDDLEWARE = (
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-
     "allauth.account.middleware.AccountMiddleware",
 )
 
@@ -79,7 +75,4 @@ AUTHENTICATION_BACKENDS = (
     "allauth.account.auth_backends.AuthenticationBackend",
 )
 
-ADMIN_MFA = {
-    "BACKEND": "admin_mfa.backends.allauth.AllauthBackend",
-    "REQUIRED": False
-}
+ADMIN_MFA = {"BACKEND": "admin_mfa.backends.allauth.AllauthBackend", "REQUIRED": False}

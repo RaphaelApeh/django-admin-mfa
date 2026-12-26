@@ -12,7 +12,7 @@ Installation
 ------------
 
 1. Install:
-    
+
     .. code-block:: bash
 
         pip install django-admin-mfa[mfa] # django-mfa
@@ -20,7 +20,7 @@ Installation
         pip install django-admin-mfa[2fa] # two-factor
 
 2. Add ``admin_mfa`` to your ``INSTALLED_APPS``:
-    
+
     .. code-block:: python
 
         INSTALLED_APPS = [
@@ -30,9 +30,9 @@ Installation
             # ...
         ]
 3. Add a default ``BACKEND`` in `settings.py`:
-    
+
     .. code-block:: python
-    
+
         ADMIN_MFA = {
         # e.g django-allauth
         "BACKEND": "admin_mfa.backends.allauth.AllauthBackend",

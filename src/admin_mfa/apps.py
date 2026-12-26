@@ -5,11 +5,11 @@ def check():
     from django.core.checks import register
 
     from .checks import _check_default_backend
+
     register(_check_default_backend)
 
 
 class AdminMfaApp(AppConfig):
-
     name = "admin_mfa"
     default = True
 
@@ -17,6 +17,7 @@ class AdminMfaApp(AppConfig):
         from django.contrib import admin
 
         from .admin import MfaAdminSite
+
         site = MfaAdminSite()
         admin.site = site
         admin.sites.site = site
@@ -25,9 +26,7 @@ class AdminMfaApp(AppConfig):
 
 
 class SimpleApp(AppConfig):
-
     name = "admin_mfa"
 
     def ready(self):
         check()
-

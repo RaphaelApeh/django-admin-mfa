@@ -5,18 +5,12 @@ from admin_mfa.conf import settings
 
 from .base import BaseBackend
 
-__all__ = [
-    "BaseBackend",
-    "get_backend"
-]
+__all__ = ["BaseBackend", "get_backend"]
 
 
 def get_backend(request=None) -> BaseBackend:
     try:
         backend = import_string(settings.BACKEND)
     except ImportError as err:
-        raise ImproperlyConfigured(
-            f"{settings.name}.ADAPTER is not set. {err}"
-        )
+        raise ImproperlyConfigured(f"{settings.name}.ADAPTER is not set. {err}")
     return backend(request)
-

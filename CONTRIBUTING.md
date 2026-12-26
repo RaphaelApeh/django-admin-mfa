@@ -1,10 +1,10 @@
-# Contributing 
+# Contributing
 
 Thank you for considering contributing to django-admin-mfa! Your contributions help make this project better.
 
 Whether you're fixing a bug, improving documentation, suggesting a feature, or submitting code, all contributions are welcome.
 
-## Getting Started 
+## Getting Started
 
 1. Fork the repository.
 
@@ -12,7 +12,7 @@ Whether you're fixing a bug, improving documentation, suggesting a feature, or s
 
 ```sh
 git clone https://github.com/your-username/django-admin-mfa.git
-cd django-admin-mfa 
+cd django-admin-mfa
 ```
 
 ## Create a virtual environment:
@@ -21,7 +21,7 @@ cd django-admin-mfa
 # uv
 uv sync
 # or python venv
-python -m venv .venv 
+python -m venv .venv
 ```
 
 ## Activate the virtual environment:
@@ -30,7 +30,7 @@ python -m venv .venv
 # Windows
 .venv\scripts\activate
 # other
-source .venv/bin/activate 
+source .venv/bin/activate
 ```
 
 ## Install the development dependencies:
@@ -53,7 +53,7 @@ Ensure your changes follow the existing project structure and coding style.
 
 ## Run the test suite before submitting your changes.
 
-Running Tests 
+Running Tests
 
 Run the test suite using:
 
@@ -71,14 +71,13 @@ Build documentation locally.
 make doc
 ```
 
-## Reporting Bugs 
+## Reporting Bugs
 
 If you find a bug, please open a GitHub issue.
 If you discover a security vulnerability, please avoid reporting it in a public GitHub issue. Contact the project maintainer privately so the issue can be investigated responsibly.
 
-## Code of Conduct 
+## Code of Conduct
 
 Be respectful, constructive, and welcoming to other contributors. Treat everyone with kindness and help maintain a friendly development environment.
 
 Thank you for contributing to django-admin-mfa! ❤️
-

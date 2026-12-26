@@ -2,7 +2,6 @@ from django.conf import settings as django_settings
 
 
 class Settings:
-
     def __init__(self, name):
         assert name is not None
         self.name = name

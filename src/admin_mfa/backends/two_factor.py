@@ -1,17 +1,15 @@
-from two_factor import views
 from django_otp import user_has_device
+from two_factor import views
 
-from .base  import BaseBackend
+from .base import BaseBackend
 
 
 class TwoFactorBackend(BaseBackend):
-
     name = "two_factor"
     index_template = None
     authentication_template = None
     activate_form_template = None
     recovery_code_template = None
-
 
     def is_enabled(self, user, opt=None):
         if hasattr(user, "is_verified"):
@@ -31,4 +29,3 @@ class TwoFactorBackend(BaseBackend):
 
     def generate_recovery_code_view(self, request, default=None, **kwargs):
         return self._set_view(views.BackupTokensView, request, default, **kwargs)
-

@@ -16,3 +16,5 @@ docs/_build/
 .DS_Store
 MANIFEST.in
 *.db
+
+.ruff_cache/

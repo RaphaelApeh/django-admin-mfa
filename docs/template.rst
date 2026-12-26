@@ -6,7 +6,7 @@ Template
 ``django-admin-mfa`` template structure:
 
     .. code-block:: text
-        
+
         templates/
             admin/
                 mfa/
