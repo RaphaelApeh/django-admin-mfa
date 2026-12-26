@@ -1,5 +1,8 @@
 from django.contrib import admin
 from django.urls import path, reverse
+from django.http import HttpResponseRedirect
+from django.utils.translation import gettext_lazy as _
+from django.contrib.auth import REDIRECT_FIELD_NAME
 
 from .backends import get_backend
 from .conf import settings
@@ -48,13 +51,28 @@ class MfaAdminSite(admin.AdminSite):
         return True
 
     def login(self, request, extra_context=None):
+        from django.contrib.admin.forms import AdminAuthenticationForm
+
+        redirect_url = AdminMfaLoginView().get_redirect_url(request) or reverse(
+            "admin:index", current_app=self.name
+        )
+        if request.method == "GET" and self.has_permission(request):
+            return HttpResponseRedirect(redirect_url)
+
         context = {
             "extra_context": {
                 **(extra_context or {}),
                 **self.each_context(request),
+                "title": _("Log in"),
+                "subtitle": None,
+                "app_path": request.get_full_path(),
+                "username": request.user.get_username(),
+                REDIRECT_FIELD_NAME: redirect_url,
             },
-            "template_name": self.login_template,
+            "authentication_form": self.login_form or AdminAuthenticationForm,
+            "template_name": self.login_template or "admin/login.html",
         }
+        request.current_app = self.name
         return AdminMfaLoginView.as_view(**context)(request)
 
     def get_urls(self):
