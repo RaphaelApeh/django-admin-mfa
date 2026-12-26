@@ -8,7 +8,6 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.humanize",
-    
     # Django  Allauth
     "allauth",
     "allauth.account",
