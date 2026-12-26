@@ -9,6 +9,7 @@
 
 Add multi-factor authentication to the admin site.
 
+![screenshot](docs/screenshot2.jpg)
 ![screenshot](docs/screenshot.jpg)
 
 ## Documentation
