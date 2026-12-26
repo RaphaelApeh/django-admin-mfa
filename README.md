@@ -1,6 +1,7 @@
 # Django Admin MFA
 ![Static Badge](https://img.shields.io/badge/in-development-red)
 [![GitHub repo](https://img.shields.io/badge/github-repo-blue?logo=github)](https://github.com/RaphaelApeh/django-admin-mfa)
+![pre-commit.ci status](https://results.pre-commit.ci/badge/github/RaphaelApeh/django-admin-mfa/main.svg)
 
 
 > [!NOTE]
