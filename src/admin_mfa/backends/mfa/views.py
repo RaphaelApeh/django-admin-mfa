@@ -1,9 +1,10 @@
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, HttpResponseForbidden
-from django.shortcuts import get_object_or_404, redirect, resolve_url
+from django.shortcuts import get_object_or_404, redirect, render, resolve_url
 from django.urls import reverse
 from django.utils.decorators import method_decorator
+from django_mfa.views.verify import _adapter_or_404, GENERIC_ERROR
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import TemplateView, View
 from django_mfa import events, flows, policy
@@ -16,9 +17,11 @@ from django_mfa.registry import registry
 
 class MfaContextMixin:
 
+    base_template =  mfa_settings.MFA_BASE_TEMPLATE
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["base_template"] = mfa_settings.MFA_BASE_TEMPLATE
+        context["base_template"] = self.base_template
         return context
 
 
@@ -80,6 +83,8 @@ class RecoveryCodesView(MfaContextMixin, TemplateView):
     name="dispatch"
 )
 class ManageFactors(MfaContextMixin, View):
+
+    redirect_url = None
     http_method_names = ["post"]
 
     def post(self, request, *args, **kwargs):
@@ -99,4 +104,52 @@ class ManageFactors(MfaContextMixin, View):
                 "be removed here."))
 
         flows.remove_factor(request, authenticator)
-        return redirect(reverse("mfa:security_settings"))
+        return redirect(self.redirect_url)
+
+
+@method_decorator(
+    [login_required, mfa_recent_required(allow_unenrolled=True)],
+    name="dispatch"
+)
+class AdminMfaEnrollFactory(MfaContextMixin, View):
+
+    admin = None
+    extra_context = None
+    template_name = None
+
+    def dispatch(self, request, *args, **kwargs):
+        factor_type = kwargs["factor_type"]
+        adapter = _adapter_or_404(factor_type)
+        if not adapter.supports_enroll:
+            raise Http404(f"Factor {factor_type!r} is not enrolled this way")
+        return super().dispatch(request, *args, **kwargs)
+
+    def get(self, request, **kwargs):
+        return self.render_enroll(request)
+
+    def post(self, request, factor_type):
+        assert self.admin is not None
+        try:
+            flows.attempt_enroll(request, factor_type)
+        except flows.FactorRejected:
+            return  self.render_enroll(
+                request, status=400, error_message=GENERIC_ERROR
+            )
+        has_codes = Authenticator.objects.filter(
+        user=request.user, type=Authenticator.Type.RECOVERY_CODES).exists()
+        if not has_codes:
+            return redirect(reverse("admin:mfa_recovery_codes", current_app=self.admin.name))
+        return redirect(reverse("mfa:mfa_index", current_app=self.admin.name))
+
+
+    def render_enroll(self, request, status=200, **kwargs):
+        context = {
+            "adapter": self.adapter,
+            "base_template": self.base_template,
+            **kwargs,
+            **self.adapter.begin_enroll(self, request),
+            **(self.extra_context or {})
+        }
+        return render(request,
+                self.template_name or self.adapter.enroll_template,
+                context)

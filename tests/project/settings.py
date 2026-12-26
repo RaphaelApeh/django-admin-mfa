@@ -8,6 +8,8 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.humanize",
+    
+    # Django  Allauth
     "allauth",
     "allauth.account",
     "allauth.mfa",
@@ -52,6 +54,7 @@ MIDDLEWARE = (
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Django Allauth
     "allauth.account.middleware.AccountMiddleware",
 )
 
