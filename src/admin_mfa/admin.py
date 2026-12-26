@@ -1,8 +1,8 @@
 from django.contrib import admin
-from django.urls import path, reverse
-from django.http import HttpResponseRedirect
-from django.utils.translation import gettext_lazy as _
 from django.contrib.auth import REDIRECT_FIELD_NAME
+from django.http import HttpResponseRedirect
+from django.urls import path, reverse
+from django.utils.translation import gettext_lazy as _
 
 from .backends import get_backend
 from .conf import settings

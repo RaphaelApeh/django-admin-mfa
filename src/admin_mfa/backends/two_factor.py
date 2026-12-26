@@ -30,3 +30,5 @@ class TwoFactorBackend(BaseBackend):
     def recovery_codes_view(self, request, default=None, **kwargs):
         return self._set_view(views.BackupTokensView, request, default, **kwargs)
 
+    def authentication_view(self, request, default=None, **kwargs):
+        return self._set_view(views.LoginView, request, default, **kwargs)
