@@ -1,0 +1,33 @@
+{% load i18n %}
+
+<div id="content-main">
+  <p>{% blocktrans trimmed %}Backup tokens can be used when your primary and backup
+      phone numbers aren't available. The backup tokens below can be used
+      for login verification. If you've used up all your backup tokens, you
+      can generate a new set of backup tokens. Only the backup tokens shown
+      below will be valid.{% endblocktrans %}</p>
+
+  {% with tokens=device.token_set.all %}
+    {% if tokens %}
+      <div class="module">
+        <ul>
+          {% for token in tokens %}
+            <li><code>{{ token.token }}</code></li>
+          {% endfor %}
+        </ul>
+      </div>
+      <p>{% blocktrans %}Print these tokens and keep them somewhere safe.{% endblocktrans %}</p>
+    {% else %}
+      <p>{% trans "You don't have any backup codes yet." %}</p>
+    {% endif %}
+  {% endwith %}
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="submit-row">
+      <input type="submit" class="default" value="{% trans 'Generate Tokens' %}">
+      <a href="{% url 'admin:mfa_index' %}">{% trans "Back to Account Security" %}</a>
+    </div>
+  </form>
+</div>

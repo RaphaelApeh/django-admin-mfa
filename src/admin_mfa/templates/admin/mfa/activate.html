@@ -9,6 +9,14 @@
 <link rel="stylesheet" href="{% static 'admin_mfa/css/base.css' %}">
 {% endblock %}
 
+{% block extrahead %}
+  {{ block.super }}
+  {% if form %}
+    {{ form.media }}
+  {% endif %}
+{% endblock %}
+
+
 {% block breadcrumbs %}
 <div class="breadcrumbs">
   <a href="{% url 'admin:index' %}">{% translate "Home" %}</a>

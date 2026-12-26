@@ -1,0 +1,73 @@
+{% extends "admin/login.html" %}
+{% load i18n %}
+{% load two_factor_tags %}
+
+{% block title %}{% trans "Login" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <h1>{% trans "Login" %}</h1>
+
+  {% if wizard.steps.current == 'auth' %}
+    <p>{% blocktrans %}Enter your credentials.{% endblocktrans %}</p>
+  {% elif wizard.steps.current == 'token' %}
+    <p>{{ device|as_verbose_action }}</p>
+  {% elif wizard.steps.current == 'backup' %}
+    <p>{% blocktrans trimmed %}Use this form for entering backup tokens for logging in.
+      These tokens have been generated for you to print and keep safe. Please
+      enter one of these backup tokens to login to your account.{% endblocktrans %}</p>
+  {% endif %}
+
+  <form action="" method="post">
+    {% block main_form_content %}
+      {% csrf_token %}
+      {{ wizard.management_form }}
+
+      {% if wizard.form.forms %}
+        {{ wizard.form.management_form }}
+        {% for step_form in wizard.form.forms %}{{ step_form.as_p }}{% endfor %}
+      {% else %}
+        {{ wizard.form.as_p }}
+      {% endif %}
+
+      {# first submit button, so [enter] goes forward #}
+      <input type="submit" value="" hidden>
+
+      {% if other_devices %}
+        <p>{% trans "Or, alternatively, use one of your other authentication methods:" %}</p>
+        {% for other in other_devices %}
+          <p>
+            <button type="submit" class="button" name="challenge_device"
+                    value="{{ other.persistent_id }}">{{ other|as_action }}</button>
+          </p>
+        {% endfor %}
+      {% endif %}
+
+      <div class="submit-row">
+        <input type="submit" class="default" value="{% trans 'Next' %}">
+        {% if wizard.steps.prev %}
+          <button type="submit" class="button" name="wizard_goto_step"
+                  value="{{ wizard.steps.prev }}">{% trans "Back" %}</button>
+        {% endif %}
+        {% if cancel_url %}
+          <a href="{{ cancel_url }}">{% trans "Cancel" %}</a>
+        {% endif %}
+      </div>
+    {% endblock %}
+  </form>
+
+  {% block backup_tokens %}
+    {% if backup_tokens %}
+      <hr>
+      <form action="" method="post">
+        {% csrf_token %}
+        <p>{% trans "As a last resort, you can use a backup token:" %}</p>
+        <p>
+          <button type="submit" class="button" name="wizard_goto_step"
+                  value="backup">{% trans "Use Backup Token" %}</button>
+        </p>
+      </form>
+    {% endif %}
+  {% endblock %}
+</div>
+{% endblock %}

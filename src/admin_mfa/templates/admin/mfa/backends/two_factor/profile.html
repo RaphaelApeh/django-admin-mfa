@@ -1,0 +1,66 @@
+{% load i18n two_factor_tags %}
+
+<div id="content-main">
+  {% if default_device %}
+    <p>{% blocktrans with primary=default_device|as_action %}Primary method: {{ primary }}{% endblocktrans %}</p>
+
+    {% if available_phone_methods %}
+      <div class="module">
+        <h2>{% trans "Backup Phone Numbers" %}</h2>
+        <p>{% blocktrans trimmed %}If your primary method is not available, we are able to
+          send backup tokens to the phone numbers listed below.{% endblocktrans %}</p>
+
+        {% if backup_phones %}
+          {% trans "Are you sure?" as confirm_message %}
+          <table style="width: 100%">
+            <tbody>
+              {% for phone in backup_phones %}
+                <tr>
+                  <td>{{ phone|as_action }}</td>
+                  <td>
+                    <form method="post" action="{% url 'two_factor:phone_delete' phone.id %}"
+                          onsubmit="return confirm('{{ confirm_message|escapejs }}')">
+                      {% csrf_token %}
+                      <input type="submit" value="{% trans 'Unregister' %}">
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% endif %}
+
+        <p><a class="button" href="{% url 'two_factor:phone_create' %}">{% trans "Add Phone Number" %}</a></p>
+        {# NOT SURE #}
+      </div>
+    {% endif %}
+
+    <div class="module">
+      <h2>{% trans "Backup Tokens" %}</h2>
+      <p>
+        {% blocktrans trimmed %}If you don't have any device with you, you can access
+          your account using backup tokens.{% endblocktrans %}
+        {% blocktrans trimmed count counter=backup_tokens %}
+          You have only one backup token remaining.
+        {% plural %}
+          You have {{ counter }} backup tokens remaining.
+        {% endblocktrans %}
+      </p>
+      <p><a class="button" href="{% url 'admin:mfa_recovery_codes' %}">{% trans "Show Codes" %}</a></p>
+    </div>
+
+    <div class="module">
+      <h2>{% trans "Disable Two-Factor Authentication" %}</h2>
+      <p>{% blocktrans trimmed %}However we strongly discourage you to do so, you can
+        also disable two-factor authentication for your account.{% endblocktrans %}</p>
+      <p><a class="button" href="{% url 'two_factor:disable' %}">{% trans "Disable Two-Factor Authentication" %}</a></p>
+    </div>
+  {% else %}
+    <div class="module">
+      <p>{% blocktrans trimmed %}Two-factor authentication is not enabled for your
+        account. Enable two-factor authentication for enhanced account
+        security.{% endblocktrans %}</p>
+      <p><a class="button" href="{% url 'two_factor:setup' %}">{% trans "Enable Two-Factor Authentication" %}</a></p>
+    </div>
+  {% endif %}
+</div>

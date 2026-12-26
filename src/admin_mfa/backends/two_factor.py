@@ -6,10 +6,10 @@ from .base import BaseBackend
 
 class TwoFactorBackend(BaseBackend):
     name = "two_factor"
-    index_template = None
-    authentication_template = None
-    activate_form_template = None
-    recovery_code_template = None
+    index_template = "admin/mfa/backends/two_factor/profile.html"
+    authentication_template = ""  # TODO
+    activate_form_template = "admin/mfa/backends/setup.html"
+    recovery_code_template = "admin/mfa/backends/backup_tokens.html"
 
     def is_enabled(self, user, opt=None):
         if hasattr(user, "is_verified"):
