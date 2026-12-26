@@ -27,5 +27,6 @@ class TwoFactorBackend(BaseBackend):
     def totp_deactivate_view(self, request, default=None, **kwargs):
         return self._set_view(views.DisableView, request, default, **kwargs)
 
-    def generate_recovery_code_view(self, request, default=None, **kwargs):
+    def recovery_codes_view(self, request, default=None, **kwargs):
         return self._set_view(views.BackupTokensView, request, default, **kwargs)
+
