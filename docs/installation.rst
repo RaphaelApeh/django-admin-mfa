@@ -11,13 +11,15 @@ Django 5.2+.
 Installation
 ------------
 
+Adding ``django_admin_mfa`` to an existing project is very easy.
+
 1. Install:
 
     .. code-block:: bash
 
         pip install django-admin-mfa[mfa] # django-mfa
         pip install django-admin-mfa[allauth] # django-allauth
-        pip install django-admin-mfa[2fa] # two-factor
+        pip install django-admin-mfa[mfa2] # djano-mfa2
 
 2. Add ``admin_mfa`` to your ``INSTALLED_APPS``:
 
@@ -43,3 +45,5 @@ Installation
     .. note::
 
         ``django-admin-mfa`` does not implement multi-factor authentication, it integrates with existing mfa liberaries or custom mfa implementation.
+
+That's all 🎉.
