@@ -3,12 +3,12 @@ from django.contrib.auth.mixins import AccessMixin
 from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect
 from django.urls import reverse
-from django.views.generic import TemplateView, FormView
 from django.utils.translation import gettext_lazy as _
+from django.views.generic import FormView, TemplateView
 
-from .forms import TOTPActivationForm, TOTPDeactivateForm
 from .backends import get_backend
 from .conf import settings
+from .forms import TOTPActivationForm, TOTPDeactivateForm
 
 
 class BaseAdminMfaMixin(AccessMixin):

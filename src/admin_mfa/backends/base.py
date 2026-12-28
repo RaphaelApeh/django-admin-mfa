@@ -38,9 +38,9 @@ class BaseBackend(abc.ABC):
         raise NotImplementedError
 
     def get_model(self) -> type[Model]:
-        assert (
-            self.model is not None
-        ), f"model attribute is required to use {type(self).__qualname__:!r}.get_model()"
+        assert self.model is not None, (
+            f"model attribute is required to use {type(self).__qualname__:!r}.get_model()"
+        )
         return self.model
 
     def extra_context(self, request):

@@ -3,22 +3,22 @@ import base64
 from allauth.account.internal.decorators import login_stage_required
 from allauth.account.internal.flows.login import record_authentication
 from allauth.account.utils import perform_login as allauth_perform_login
+from allauth.mfa.adapter import get_adapter
 from allauth.mfa.base import views
 from allauth.mfa.models import Authenticator
-from allauth.mfa.totp.internal import flows
-from allauth.mfa.totp.forms import ActivateTOTPForm, DeactivateTOTPForm
 from allauth.mfa.recovery_codes import views as recovery_views
+from allauth.mfa.recovery_codes.internal import flows as recovery_flows
 from allauth.mfa.stages import AuthenticateStage
 from allauth.mfa.totp import views as totp_views
-from allauth.mfa.adapter import get_adapter
+from allauth.mfa.totp.forms import ActivateTOTPForm, DeactivateTOTPForm
+from allauth.mfa.totp.internal import flows
 from allauth.mfa.utils import is_mfa_enabled
+from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.http import HttpResponseRedirect
 from django.urls import path, reverse
 from django.utils.decorators import method_decorator
-from allauth.mfa.recovery_codes.internal import flows as recovery_flows
-from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
-from django.db import transaction
 
 from .base import BaseBackend
 

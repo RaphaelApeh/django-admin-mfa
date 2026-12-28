@@ -1,12 +1,11 @@
-import io
 import base64
+import io
+
+from dj_rest_auth.mfa.recovery_codes import RecoveryCodes
+from dj_rest_auth.mfa.totp import TOTP, build_totp_uri, generate_totp_secret
+from dj_rest_auth.mfa.utils import create_totp_activation_token, is_mfa_enabled
 
 from .base import BaseBackend
-from dj_rest_auth.mfa.totp import TOTP
-from dj_rest_auth.mfa.recovery_codes import RecoveryCodes
-from dj_rest_auth.mfa.utils import is_mfa_enabled
-from dj_rest_auth.mfa.totp import build_totp_uri, generate_totp_secret
-from dj_rest_auth.mfa.utils import create_totp_activation_token
 
 
 class RestAuthBackend(BaseBackend):

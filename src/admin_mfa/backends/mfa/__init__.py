@@ -1,7 +1,8 @@
 from django_mfa.registry import registry
 
-from . import views
 from admin_mfa.backends.base import BaseBackend
+
+from . import views
 
 
 class MfaBackend(BaseBackend):

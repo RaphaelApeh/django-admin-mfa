@@ -33,10 +33,8 @@ Setting up ``django_admin_mfa`` and django allauth in your project is simple.
 4. Add allauth account url to ``urlpatterns``:
 
 ```py
-    from django.urls import path, include
-    urlpatterns = [
-        path("account/", include("allauth.account.urls")),
-        ...
-    ]
+from django.urls import path, include
+
+urlpatterns = [path("account/", include("allauth.account.urls")), ...]
 ```
 Done ✨.
