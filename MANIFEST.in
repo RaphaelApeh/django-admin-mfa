@@ -1,0 +1,3 @@
+include src/admin_mfa/static *
+recursive-include src/admin_mfa/adapters *
+recursive-include src/admin_mfa/template *

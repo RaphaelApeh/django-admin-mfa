@@ -14,7 +14,7 @@ docs/_build/
 
 .tox/
 .DS_Store
-MANIFEST.in
+# MANIFEST.in
 *.db
 
 .ruff_cache/
