@@ -1,0 +1,89 @@
+{% extends "admin/base_site.html" %}
+{% load i18n unfold %}
+
+{% block title %}{% translate "Two-Factor Authentication" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block bodyclass %}{{ block.super }} mfa-index{% endblock %}
+
+{% block breadcrumbs %}
+<div class="px-4">
+    <div class="container mb-6 mx-auto -my-3 lg:mb-12">
+        <ul class="flex flex-wrap">
+            {% url 'admin:index' as link %}
+            {% translate "Home" as name %}
+            {% include "unfold/helpers/breadcrumb_item.html" with link=link name=name %}
+
+            {% translate "Two-Factor Authentication" as name %}
+            {% include "unfold/helpers/breadcrumb_item.html" with link="" name=name %}
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block content_title %}{% translate "Two-Factor Authentication" %}{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-4 max-w-3xl">
+
+    {% if "totp" in MFA_SUPPORTED_TYPES %}
+        {% translate "Authenticator App" as totp_title %}
+        {% component "unfold/components/card.html" with title=totp_title %}
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                {% if is_mfa_enabled %}
+                    <p class="text-green-600 dark:text-green-400">{% translate "Authentication using an authenticator app is active." %}</p>
+                    {% url 'admin_mfa:deactivate' as deactivate_url %}
+                    {% component "unfold/components/button.html" with href=deactivate_url variant="danger" %}
+                        {% translate "Deactivate" %}
+                    {% endcomponent %}
+                {% else %}
+                    <p>{% translate "An authenticator app is not active." %}</p>
+                    {% url 'admin_mfa:activate' as activate_url %}
+                    {% component "unfold/components/button.html" with href=activate_url %}
+                        {% translate "Activate" %}
+                    {% endcomponent %}
+                {% endif %}
+            </div>
+        {% endcomponent %}
+    {% endif %}
+
+    {# TODO: implement webauthn later. #}
+
+    {% if "recovery_codes" in MFA_SUPPORTED_TYPES %}
+        {% translate "Recovery Codes" as recovery_title %}
+        {% with total_count=recovery_codes|length unused_count=unused_codes|length %}
+            {% component "unfold/components/card.html" with title=recovery_title %}
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    {% if recovery_codes %}
+                        <p class="{% if unused_count > 0 %}text-green-600 dark:text-green-400{% endif %}">
+                            {% blocktranslate count unused_count=unused_count %}There is {{ unused_count }} out of {{ total_count }} recovery codes available.{% plural %}There are {{ unused_count }} out of {{ total_count }} recovery codes available.{% endblocktranslate %}
+                        </p>
+                    {% else %}
+                        <p>{% translate "No recovery codes set up." %}</p>
+                    {% endif %}
+
+                    {% if is_mfa_enabled %}
+                        <div class="flex flex-wrap gap-2">
+                            {% if recovery_codes_enabled and unused_count > 0 %}
+                                {% url 'admin_mfa:recovery_codes' as view_url %}
+                                {% component "unfold/components/button.html" with href=view_url %}
+                                    {% translate "View" %}
+                                {% endcomponent %}
+
+                                {% url 'admin_mfa:recovery_codes_download' as download_url %}
+                                {% component "unfold/components/button.html" with href=download_url variant="default" %}
+                                    {% translate "Download" %}
+                                {% endcomponent %}
+                            {% endif %}
+
+                            {% url 'admin_mfa:recovery_codes_generate' as generate_url %}
+                            {% component "unfold/components/button.html" with href=generate_url variant="default" %}
+                                {% translate "Generate" %}
+                            {% endcomponent %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endcomponent %}
+        {% endwith %}
+    {% endif %}
+</div>
+{% endblock %}
