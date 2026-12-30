@@ -31,9 +31,7 @@ _USER_SESSION_KEY = "_admin_mfa_user"
 _ADMIN_MFA_RECOVERY_CODES = "_admin_mfa_recovery_codes"
 
 
-
 class AdminSiteMixin:
-
     def __init__(self, **kwargs):
         self._backend = None
         super().__init__(**kwargs)
@@ -84,6 +82,7 @@ class AdminMfaLoginView(AdminSiteMixin, LoginView):
     """
     Admin MFA login view.
     """
+
     site = None
 
     def form_valid(self, form):
@@ -166,7 +165,6 @@ class AdminMfaAuthenticateView(AdminSiteMixin, FormView):
     site = None
     user_pk_field_name = "pk"
 
-
     def __init__(self, **kwargs):
         self._user = None
         super().__init__(**kwargs)
@@ -175,7 +173,7 @@ class AdminMfaAuthenticateView(AdminSiteMixin, FormView):
         if request.user.is_authenticated:
             messages.warning(request, _("User is already authenticated."))
             return redirect("admin_mfa:index")
-        
+
         user_pk = request.session.get(_USER_SESSION_KEY, None)
         if user_pk is None:
             raise PermissionDenied

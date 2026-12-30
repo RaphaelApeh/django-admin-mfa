@@ -175,9 +175,11 @@ class AllauthBackend(BaseBackend):
         :param code: Recovery code submitted by the user.
         :returns: ``True`` if valid, otherwise ``False``.
         """
-        auth = self.get_authenticators(user).filter(
-            type=Authenticator.Type.RECOVERY_CODES
-        ).first()
+        auth = (
+            self.get_authenticators(user)
+            .filter(type=Authenticator.Type.RECOVERY_CODES)
+            .first()
+        )
         if not auth:
             return False
         recovery_codes = auth.wrap()
@@ -190,9 +192,9 @@ class AllauthBackend(BaseBackend):
         :param code: TOTP code submitted by the user.
         :returns: ``True`` if valid, otherwise ``False``.
         """
-        auth = self.get_authenticators(user).filter(
-            type=Authenticator.Type.TOTP
-        ).first()
+        auth = (
+            self.get_authenticators(user).filter(type=Authenticator.Type.TOTP).first()
+        )
         if not auth:
             return False
         return auth.wrap.validate_code(code)
@@ -205,7 +207,7 @@ class AllauthBackend(BaseBackend):
         :param data: Mapping containing a ``"code"`` entry.
         :returns: ``True`` if either TOTP or recovery-code verification succeeds.
         """
-        code = data['code']
+        code = data["code"]
         auth = self.get_authenticators(user)
         if not auth:
             return False
