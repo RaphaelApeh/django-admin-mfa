@@ -21,9 +21,7 @@ def reauthenticate_required(function=None, *, required=False):
                     return redirect(
                         reverse(
                             "admin_mfa:reauthenticate",
-                            query={
-                                REDIRECT_FIELD_NAME: request.get_full_path()
-                            },
+                            query={REDIRECT_FIELD_NAME: request.get_full_path()},
                         )
                     )
             return func(request, *args, **kwargs)

@@ -230,7 +230,6 @@ class AdminMfaReauthenticateView(AdminSiteMixin, FormView):
             raise PermissionDenied
         return super().dispatch(request, *args, **kwargs)
 
-
     def get_context_data(self, **kwargs):
         kwargs["next_url"] = self.next_url
         kwargs["next"] = REDIRECT_FIELD_NAME

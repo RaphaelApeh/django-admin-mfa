@@ -22,7 +22,6 @@ def build_qrcode(user, device):
 
 
 class OTPBackend(BaseBackend):
-
     """
     Backend for django-otp
     """
@@ -34,7 +33,6 @@ class OTPBackend(BaseBackend):
     recovery_device_name = "Admin Mfa Recovery Codes"
 
     def get_devices(self, user, confirmed=None):
-
         devices = self.model._default_manager.filter(user=user)
         if confirmed is not None:
             devices = devices.filter(confirmed=confirmed)
@@ -43,7 +41,7 @@ class OTPBackend(BaseBackend):
     def get_device(self, user, device_id):
         try:
             return self.get_devices(user).get(pk=device_id)
-        except self.model.DoesNotExist, ValueError, TypeError:
+        except (self.device_model.DoesNotExist, ValueError, TypeError):
             return None
 
     def is_enabled(self, user, opt=None):
@@ -64,23 +62,19 @@ class OTPBackend(BaseBackend):
         device = devices.first()
         if not device:
             device = devices.create(
-                user=user,
-                name=self.totp_device_name,
-                confrimed=False
+                user=user, name=self.totp_device_name, confrimed=False
             )
         self._device = device
         b64qr_url = build_qrcode(user, device)
-        return {
-            "qr_code_data_url": b64qr_url,
-            "secret": str(device.bin_key)
-        }
+        return {"qr_code_data_url": b64qr_url, "secret": str(device.bin_key)}
 
     def totp_activate(self, user, request=None, data=None):
         if self.is_enabled(user):
             raise ValidationError(_("MFA is already activated."))
         code = data["code"]
-        assert hasattr(self, "_device"), \
-            f"{type(self).__name__}.build_totp_activation() should be called before {type(self).__name__}.totp_activate()"
+        assert hasattr(
+            self, "_device"
+        ), f"{type(self).__name__}.build_totp_activation() should be called before {type(self).__name__}.totp_activate()"
         device = self._device
         if not device.verify_token(code):
             raise ValidationError(_("Invalid code."))
@@ -91,11 +85,9 @@ class OTPBackend(BaseBackend):
 
     def totp_deactivate(self, user, request=None, data=None) -> None:
         self.get_devices(user).delete()
-        StaticDevice.objects.filter(
-            user=user, name=self.recovery_device_name).delete()
+        StaticDevice.objects.filter(user=user, name=self.recovery_device_name).delete()
 
     def get_recovery_device(self, user) -> StaticDevice | None:
-
         return StaticDevice.objects.filter(
             user=user, name=self.recovery_device_name
         ).first()
@@ -117,13 +109,10 @@ class OTPBackend(BaseBackend):
         return self.get_recovery_device(user).token_set.count() > 0
 
     def regenerate_recovery_codes(self, user, request=None, data=None):
-        
         count = settings.RECOVERY_CODES_COUNT
         assert 1 <= count <= 20, "Recovery codes count must be between 1 and 20."
-        StaticDevice.objects.filter(
-            user=user, name=self.recovery_device_name).delete()
-        device = StaticDevice.objects.create(user=user,
-                            name=self.recovery_device_name)
+        StaticDevice.objects.filter(user=user, name=self.recovery_device_name).delete()
+        device = StaticDevice.objects.create(user=user, name=self.recovery_device_name)
         codes = [StaticToken.random_token() for _ in range(count)]
         StaticToken.objects.bulk_create(
             [StaticToken(device=device, token=code) for code in codes]
@@ -145,7 +134,6 @@ class OTPBackend(BaseBackend):
         return False
 
     def verify_recovery(self, user, code):
-
         device = self.get_recovery_device(user)
         if not device:
             return False
