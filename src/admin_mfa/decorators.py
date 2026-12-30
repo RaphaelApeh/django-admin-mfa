@@ -22,7 +22,7 @@ def reauthenticate_required(function=None, *, required=False):
                         reverse(
                             "admin_mfa:reauthenticate",
                             query={
-                                REDIRECT_FIELD_NAME: request.grequest.get_full_path()
+                                REDIRECT_FIELD_NAME: request.get_full_path()
                             },
                         )
                     )

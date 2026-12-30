@@ -212,16 +212,16 @@ class AdminMfaAuthenticateView(AdminSiteMixin, FormView):
         return redirect(reverse("admin:index", current_app=site.name))
 
 
+@method_decorator(sensitive_post_parameters("password"), name="dispatch")
 class AdminMfaReauthenticateView(AdminSiteMixin, FormView):
     template_name = (
         settings.TEMPLATES.get("reauthenticate") or "admin_mfa/reauthenticate.html"
     )
+    site = None
     form_class = ReauthenticateForm
 
     def dispatch(self, request, *args, **kwargs):
         next_url = self.next_url = request.GET.get(REDIRECT_FIELD_NAME)
-        if not next_url:
-            self.next_url = reverse("admin:index", current_app=self.site.name)
         if next_url and not url_has_allowed_host_and_scheme(
             next_url,
             allowed_hosts={request.get_host()},
@@ -230,13 +230,22 @@ class AdminMfaReauthenticateView(AdminSiteMixin, FormView):
             raise PermissionDenied
         return super().dispatch(request, *args, **kwargs)
 
+
+    def get_context_data(self, **kwargs):
+        kwargs["next_url"] = self.next_url
+        kwargs["next"] = REDIRECT_FIELD_NAME
+        return super().get_context_data(**kwargs)
+
     def form_valid(self, form):
         data = form.cleaned_data
         request = self.request
+        if next_url := request.POST.get(REDIRECT_FIELD_NAME):
+            self.next_url = next_url
+        password = data.get("password")
         user = request.user
-        if not user.check_password(data["password"]):
-            form.add_error("password", _("Password not match."))
-            return self.form_valid(form)
+        if not user.check_password(password):
+            form.add_error("password", _("Invalid password."))
+            return self.form_invalid(form)
         request.session[_REAUTH_KEY] = True
         messages.success(request, _("Re-Authenticated Successfully."))
         return redirect(self.next_url)
