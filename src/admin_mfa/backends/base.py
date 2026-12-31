@@ -6,7 +6,6 @@ from admin_mfa.conf import settings
 
 
 class BaseBackend(abc.ABC):
-
     model = None
     name = None
 
@@ -17,42 +16,42 @@ class BaseBackend(abc.ABC):
         return view_class.as_view(**(default or {}))(request, **kwargs)
 
     @abc.abstractmethod
-    def is_enabled(self, user, opt=None):
+    def is_enabled(self, user, opt=None) -> bool:
         """
         Return True if user has mfa enabled.
         """
         return False
 
     @abc.abstractmethod
-    def totp_activate(self, user, request=None, data=None):
+    def totp_activate(self, user, request=None, data=None) -> list | None:
         """
         Activate TOTP and Recovery Codes.
         """
         raise NotImplementedError
 
     @abc.abstractmethod
-    def totp_deactivate(self, user, request=None, data=None):
+    def totp_deactivate(self, user, request=None, data=None) -> None:
         """
         Deactivate user TOTP and Recovery codes.
         """
         raise NotImplementedError
 
     @abc.abstractmethod
-    def get_recovery_codes(self, user, request=None, data=None):
+    def get_recovery_codes(self, user, request=None, data=None) -> list:
         """
         Get user unused recovery codes
         """
         raise NotImplementedError
 
     @abc.abstractmethod
-    def regenerate_recovery_codes(self, user, request=None, data=None):
+    def regenerate_recovery_codes(self, user, request=None, data=None) -> list:
         """
         Regenerate user recovery codes.
         """
         raise NotImplementedError
 
     @abc.abstractmethod
-    def verify(self, request, user, data):
+    def verify(self, request, user, data) -> bool:
         raise NotImplementedError
 
     def get_model(self) -> type[Model]:

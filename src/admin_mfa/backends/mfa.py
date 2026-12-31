@@ -71,17 +71,16 @@ class MfaBackend(BaseBackend):
     def verify(self, request, user, data):
         if data is None:
             return False
-        return self.verify_totp(request, user, data) or \
-               self.verify_recovery(request, user, data)
+        return self.verify_totp(request, user, data) or self.verify_recovery(
+            request, user, data
+        )
 
     def verify_totp(self, request, user, data) -> bool:
         auth = self.get_authenticator(user)
         if not auth:
             return False
-        data.update({
-            "secret": auth.data["secret"]
-        })
-        # TODO: not sure -> data.update(auth.data) 
+        data.update({"secret": auth.data["secret"]})
+        # TODO: not sure -> data.update(auth.data)
         return TOTPAdapter().complete_verify(request, user, data)
 
     def verify_recovery(self, request, user, data):
