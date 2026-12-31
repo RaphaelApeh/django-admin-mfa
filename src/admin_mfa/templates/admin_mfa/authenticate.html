@@ -34,7 +34,6 @@
       </div>
     {% endfor %}
     <button type="submit" class="button default mfa-btn">{% translate "Sign In" %}</button>
-    <a href="{% url 'admin:login' %}" form="logout-from-stage" class="button mfa-btn mfa-secondary">{% translate "Cancel" %}</a>
   </form>
 
   {% if "webauthn" in MFA_SUPPORTED_TYPES %}
@@ -67,6 +66,7 @@
   <form id="logout-from-stage" method="post" action="{% url 'admin:logout' %}">
     <input type="hidden" name="next" value="{% url 'admin:login' %}">
     {% csrf_token %}
+    <button type="submit" form="logout-from-stage" class="button mfa-btn mfa-secondary">{% translate "Cancel" %}</button>
   </form>
 </div>
 {% endblock %}
