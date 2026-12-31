@@ -66,9 +66,7 @@ CACHES = {
     }
 }
 
-AUTHENTICATION_BACKENDS = (
-    "django.contrib.auth.backends.ModelBackend",
-)
+AUTHENTICATION_BACKENDS = ("django.contrib.auth.backends.ModelBackend",)
 
 ADMIN_MFA = {
     "BACKEND": "admin_mfa.backends.rest_auth.RestAuthBackend",

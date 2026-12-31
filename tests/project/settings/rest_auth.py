@@ -7,6 +7,4 @@ INSTALLED_APPS += [
     "dj_rest_auth.mfa",
 ]
 
-ADMIN_MFA = {
-    "BACKEND": "admin_mfa.backends.rest_auth.RestAuthBackend"
-}
+ADMIN_MFA = {"BACKEND": "admin_mfa.backends.rest_auth.RestAuthBackend"}

@@ -5,5 +5,4 @@ from .test_backend import TestMfaBaseBackend
 
 
 class AullauthBackend(TestMfaBaseBackend, TestCase):
-
     backend_class = OTPBackend

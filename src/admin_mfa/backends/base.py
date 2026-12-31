@@ -2,8 +2,6 @@ import abc
 
 from django.db.models import Model
 
-from admin_mfa.conf import settings
-
 
 class BaseBackend(abc.ABC):
     """Abstract base class for MFA provider backend integrations.
