@@ -2,8 +2,11 @@ import abc
 
 from django.db.models import Model
 
+from admin_mfa.conf import settings
+
 
 class BaseBackend(abc.ABC):
+
     model = None
     name = None
 
@@ -79,14 +82,7 @@ class BaseBackend(abc.ABC):
         }
 
     def recovery_enabled(self, user):
-        return (
-            self.get_model()
-            .objects.filter(type=self.model.Type.RECOVERY_CODES)
-            .exists()
-        )
-
-    def extra_urls(self, site):
-        return []
+        return "recovery_codes" in settings.METHODS
 
     def is_configured(self, request):
         return True

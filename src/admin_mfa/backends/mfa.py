@@ -22,6 +22,11 @@ class MfaBackend(BaseBackend):
     def _recovery_adapter(self):
         return RecoveryCodesAdapter()
 
+    def get_authenticator(self, user):
+        auths = self.get_authenticators(user)
+        auth = auths.filter(type=Authenticator.Type.TOTP).first()
+        return auth
+
     def get_recovery_codes(self, user, request=None, data=None):
         return self._recovery_adapter().remaining(user)
 
@@ -62,3 +67,24 @@ class MfaBackend(BaseBackend):
         """
         TOTPAdapter().complete_enroll(request, data)
         return self._recovery_adapter().generate(user)
+
+    def verify(self, request, user, data):
+        if data is None:
+            return False
+        return self.verify_totp(request, user, data) or \
+               self.verify_recovery(request, user, data)
+
+    def verify_totp(self, request, user, data) -> bool:
+        auth = self.get_authenticator(user)
+        if not auth:
+            return False
+        data.update({
+            "secret": auth.data["secret"]
+        })
+        # TODO: not sure -> data.update(auth.data) 
+        return TOTPAdapter().complete_verify(request, user, data)
+
+    def verify_recovery(self, request, user, data):
+        if not data.get("code"):
+            return False
+        return self._recovery_adapter().complete_verify(request, user, data)
