@@ -11,15 +11,22 @@ from admin_mfa.backends.base import BaseBackend
 
 
 class MfaBackend(BaseBackend):
-    """Django MFA Backend"""
+    """MFA backend implementation backed by ``django-mfa``."""
 
     name = "mfa"
     model = Authenticator
 
     def is_enabled(self, user, opt=None):
+        """Return whether MFA is enabled for ``user`` in the ``django-mfa`` registry.
+
+        :param user: Django user instance.
+        :param opt: Unused parameter kept for backend interface compatibility.
+        :returns: ``True`` if enabled for ``user``, otherwise ``False``.
+        """
         return registry.enabled_for(user)
 
     def _recovery_adapter(self):
+        """Return a fresh ``RecoveryCodesAdapter`` instance."""
         return RecoveryCodesAdapter()
 
     def get_authenticator(self, user):
@@ -28,12 +35,32 @@ class MfaBackend(BaseBackend):
         return auth
 
     def get_recovery_codes(self, user, request=None, data=None):
+        """Return the user's remaining unused recovery codes.
+
+        :param user: Django user instance.
+        :param request: Unused parameter kept for backend interface compatibility.
+        :param data: Unused parameter kept for backend interface compatibility.
+        :returns: Remaining recovery codes from ``RecoveryCodesAdapter``.
+        """
         return self._recovery_adapter().remaining(user)
 
     def regenerate_recovery_codes(self, user, request=None, data=None):
+        """Generate a new set of recovery codes for ``user``.
+
+        :param user: Django user instance.
+        :param request: Unused parameter kept for backend interface compatibility.
+        :param data: Unused parameter kept for backend interface compatibility.
+        :returns: Newly generated recovery codes.
+        """
         return self._recovery_adapter().generate(user)
 
     def totp_deactivate(self, user, request=None, data=None):
+        """Remove TOTP and recovery-code factors registered for ``user``.
+
+        :param user: Django user instance.
+        :param request: Unused parameter kept for backend interface compatibility.
+        :param data: Unused parameter kept for backend interface compatibility.
+        """
         authenticators = self.get_authenticators(user).filter(
             user=user, type__in=[self.model.Type.TOTP, self.model.Type.RECOVERY_CODES]
         )
@@ -41,6 +68,11 @@ class MfaBackend(BaseBackend):
 
     @staticmethod
     def _generate_qr_data_uri(data: str):
+        """Encode ``data`` as a base64 SVG QR-code data URI.
+
+        :param data: Provisioning URI or text payload to encode.
+        :returns: ``data:image/svg+xml;base64,...`` URI string.
+        """
         import qrcode
         import qrcode.image.svg
 
@@ -51,6 +83,11 @@ class MfaBackend(BaseBackend):
         return f"data:image/svg+xml;base64,{svg_b64}"
 
     def build_totp_activation(self, request):
+        """Begin TOTP enrollment and return the secret and QR-code data URI.
+
+        :param request: Authenticated Django HTTP request.
+        :returns: Dict containing ``secret`` and ``qr_code_data_url``.
+        """
         data = TOTPAdapter().begin_enroll(request)
         raw_uri = data["provisioning_uri"]
         qr_data_uri = self._generate_qr_data_uri(raw_uri)
@@ -60,11 +97,15 @@ class MfaBackend(BaseBackend):
         }
 
     def totp_activate(self, user, request=None, data=None):
+        """Complete TOTP enrollment and generate recovery codes for ``user``.
+
+        :param user: Django user instance to enroll.
+        :param request: Django HTTP request (required).
+        :param data: Mapping containing ``secret`` and ``code`` (required).
+        :raises AssertionError: If ``request`` or ``data`` is missing/empty.
+        :returns: Newly generated recovery codes.
+        """
         assert all((request, data))
-        """
-        NOTE:
-            complete_enroll() accept secret and code.
-        """
         TOTPAdapter().complete_enroll(request, data)
         return self._recovery_adapter().generate(user)
 

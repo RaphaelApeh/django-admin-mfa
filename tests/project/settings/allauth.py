@@ -1,10 +1,6 @@
 from .base import *
 
-INSTALLED_APPS += [
-    "allauth",
-    "allauth.account",
-    "allauth.mfa"
-]
+INSTALLED_APPS += ["allauth", "allauth.account", "allauth.mfa"]
 
 
 AUTHENTICATION_BACKENDS = (

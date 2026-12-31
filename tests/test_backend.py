@@ -6,8 +6,8 @@ from django.contrib.auth import get_user_model
 
 UserModel = get_user_model()
 
-class TestMfaBaseBackend:
 
+class TestMfaBaseBackend:
     backend_class = None
 
     def setUp(self):
@@ -18,31 +18,28 @@ class TestMfaBaseBackend:
 
     @staticmethod
     def create_superuser():
-        return UserModel.objects.create_superuser(
-            "admin", password="testuser"
-        )
+        return UserModel.objects.create_superuser("admin", password="testuser")
 
     @staticmethod
     def create_user():
-        return UserModel.objects.create_user(
-            "johndoe", password="testuser"
-        )
+        return UserModel.objects.create_user("johndoe", password="testuser")
 
     def test_backend_has_required_methods(self):
-
         methods = {
-            "is_enabled", "totp_activate",
-            "totp_deactivate", "verify",  "regenerate_recovery_codes",
-            "get_recovery_codes"
+            "is_enabled",
+            "totp_activate",
+            "totp_deactivate",
+            "verify",
+            "regenerate_recovery_codes",
+            "get_recovery_codes",
         }
         for method in methods:
-            self.assertTrue(callable(
-                getattr(self.backend, method, None)))
+            self.assertTrue(callable(getattr(self.backend, method, None)))
 
     def test_user_has_mfa_enabled(self):
-
-        with unittest.mock.patch(f"{self.backend.__module__}.{type(self.backend).__name__}.is_enabled") as is_enabled:
+        with unittest.mock.patch(
+            f"{self.backend.__module__}.{type(self.backend).__name__}.is_enabled"
+        ) as is_enabled:
             is_enabled.return_value = True
             self.assertTrue(self.backend.is_enabled(self.user))
             is_enabled.assert_called_once_with(self.user)
-
