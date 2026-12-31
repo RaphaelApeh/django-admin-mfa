@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="logo.png" height="400" width="400" alt="django-admin-mfa">
+  <img src="logo.png" width="400" alt="django-admin-mfa">
 </p>
 
 ![Static Badge](https://img.shields.io/badge/in-development-red?style=for-the-badge)
@@ -14,7 +14,10 @@
 
 Add multi-factor authentication to the admin site.
 
-![screenshot](docs/screenshot2.jpg)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/RaphaelApeh/django-admin-mfa/refs/heads/main/demo.gif" alt="Demo" />
+</p>
+<!-- ![screenshot](docs/screenshot2.jpg) -->
 <!-- ![screenshot](docs/screenshot.jpg) -->
 
 ## Documentation
