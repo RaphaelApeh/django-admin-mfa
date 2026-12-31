@@ -1,0 +1,57 @@
+{% extends "admin/base_site.html" %}
+{% load i18n unfold %}
+
+{% block title %}{% translate "Recovery Codes" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block breadcrumbs %}
+<div class="px-4">
+    <div class="container mb-6 mx-auto -my-3 lg:mb-12">
+        <ul class="flex flex-wrap">
+            {% url 'admin:index' as link %}
+            {% translate "Home" as name %}
+            {% include "unfold/helpers/breadcrumb_item.html" with link=link name=name %}
+
+            {% url 'admin_mfa:recovery_codes' as link %}
+            {% translate "Recovery Codes" as name %}
+            {% include "unfold/helpers/breadcrumb_item.html" with link=link name=name %}
+
+            {% translate "Generate" as name %}
+            {% include "unfold/helpers/breadcrumb_item.html" with link="" name=name %}
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block nav-sidebar %}{% endblock %}
+
+{% block content_title %}{% translate "Recovery Codes" %}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl">
+    {% translate "Generate new codes" as card_title %}
+    {% component "unfold/components/card.html" with title=card_title %}
+        <form method="post" action="{% url 'admin_mfa:recovery_codes_generate' %}" class="flex flex-col gap-4">
+            {% csrf_token %}
+            <p>
+                {% blocktranslate %}You are about to generate a new set of recovery codes for your account.{% endblocktranslate %}
+                {% if unused_code_count %}
+                    {% blocktranslate %}This action will invalidate your existing codes.{% endblocktranslate %}
+                {% endif %}
+                {% blocktranslate %}Are you sure?{% endblocktranslate %}
+            </p>
+
+            {{ form.as_p }}
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="submit" class="cursor-pointer rounded-default px-3 py-2 font-medium text-white {% if unused_code_count %}bg-red-600{% else %}bg-primary-600{% endif %}">
+                    {% translate "Generate" %}
+                </button>
+                {% url 'admin_mfa:recovery_codes' as cancel_url %}
+                {% component "unfold/components/button.html" with href=cancel_url variant="default" %}
+                    {% translate "Cancel" %}
+                {% endcomponent %}
+            </div>
+        </form>
+    {% endcomponent %}
+</div>
+{% endblock %}

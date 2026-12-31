@@ -109,9 +109,9 @@ class AllauthBackend(BaseBackend):
         form = ActivateTOTPForm(data or request.POST, user=user)
         if not form.is_valid():
             raise ValidationError(form.errors)
-        with transaction.atomic():
-            with suppress(ReauthenticationRequired):  # TODO: NOT SURE
-                _, recovery_auth = flows.activate_totp(request, form)
+        with transaction.atomic(), suppress(ReauthenticationRequired):
+            # Use custom reauthenticate method
+            _, recovery_auth = flows.activate_totp(request, form)
         if recovery_auth is None:
             return []
         return recovery_auth.wrap().get_unused_codes()
@@ -197,7 +197,7 @@ class AllauthBackend(BaseBackend):
         )
         if not auth:
             return False
-        return auth.wrap.validate_code(code)
+        return auth.wrap().validate_code(code)
 
     def verify(self, request, user, data):
         """Verify a submitted TOTP or recovery code for ``user``.

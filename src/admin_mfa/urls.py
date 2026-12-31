@@ -8,6 +8,7 @@ from .views import (
     AdminMfaRecoveryCodesView,
     AdminMfaDownloadRecoveryView,
     AdminMfaRecoveryCodesGenView,
+    AdminMfaReauthenticateView,
 )
 
 admin_mfa_urls = (
@@ -16,6 +17,9 @@ admin_mfa_urls = (
     path("deactivate/", AdminMfaDeactivateView.as_view(), name="deactivate"),
     path("index/", AdminMfaIndexView.as_view(), name="index"),
     path("authenticate/", AdminMfaAuthenticateView.as_view(), name="authenticate"),
+    path(
+        "reauthenticate/", AdminMfaReauthenticateView.as_view(), name="reauthenticate"
+    ),
     path(
         "recovery_codes/download/",
         AdminMfaDownloadRecoveryView.as_view(),

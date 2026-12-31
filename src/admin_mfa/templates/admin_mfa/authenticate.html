@@ -6,7 +6,7 @@
 {% block extrastyle %}
 {{ block.super }}
 <link rel="stylesheet" href="{% static 'admin/css/login.css' %}">
-<link rel="stylesheet" href="{% static 'admin_mfa/css/auth.css' %}"
+<link rel="stylesheet" href="{% static 'admin_mfa/css/auth.css' %}">
 {% endblock %}
 
 {% block bodyclass %}{{ block.super }} login{% endblock %}
@@ -34,9 +34,7 @@
       </div>
     {% endfor %}
     <button type="submit" class="button default mfa-btn">{% translate "Sign In" %}</button>
-    {% if "webauthn" not in MFA_SUPPORTED_TYPES %}
-      <button type="submit" form="logout-from-stage" class="button mfa-btn mfa-secondary">{% translate "Cancel" %}</button>
-    {% endif %}
+    <a href="{% url 'admin:login' %}" form="logout-from-stage" class="button mfa-btn mfa-secondary">{% translate "Cancel" %}</a>
   </form>
 
   {% if "webauthn" in MFA_SUPPORTED_TYPES %}

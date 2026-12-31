@@ -1,0 +1,78 @@
+{% extends "unfold/layouts/skeleton.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Sign In" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block base %}
+<div class="flex min-h-screen w-full items-center justify-center px-4">
+    <div class="w-full max-w-sm flex flex-col gap-6">
+        <div class="flex flex-col gap-2">
+            <h1 class="text-2xl font-semibold text-font-important-light dark:text-font-important-dark">
+                {% translate "Two-Factor Authentication" %}
+            </h1>
+            <p>{% blocktranslate %}Your account is protected by two-factor authentication. Please enter an authenticator code:{% endblocktranslate %}</p>
+        </div>
+
+        {% url 'admin_mfa:authenticate' as action_url %}
+        <form method="post" action="{{ action_url }}" class="flex flex-col gap-4" novalidate>
+            {% csrf_token %}
+            <div class="text-red-600 dark:text-red-500">{{ form.non_field_errors }}</div>
+            {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+
+            {% for field in form.visible_fields %}
+                <div class="flex flex-col gap-2">
+                    <div class="text-red-600 dark:text-red-500">{{ field.errors }}</div>
+                    <label class="sr-only" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="w-full cursor-pointer rounded-default bg-primary-600 px-3 py-2 font-medium text-white">
+                {% translate "Sign In" %}
+            </button>
+
+            <a href="{% url 'admin:login' %}" form="logout-from-stage" class="w-full cursor-pointer rounded-default border border-base-200 px-3 py-2 font-medium dark:border-base-700">
+                {% translate "Cancel" %}
+            </a>
+        </form>
+
+        {% if "webauthn" in MFA_SUPPORTED_TYPES %}
+            <div class="flex flex-col gap-3 border-t border-base-200 pt-6 dark:border-base-700">
+                <h2 class="font-semibold text-font-important-light dark:text-font-important-dark">
+                    {% translate "Alternative options" %}
+                </h2>
+                <button type="button" form="webauthn_form" id="mfa_webauthn_authenticate" class="w-full cursor-pointer rounded-default border border-base-200 px-3 py-2 font-medium dark:border-base-700">
+                    {% translate "Use a security key" %}
+                </button>
+                <button type="submit" form="logout-from-stage" class="w-full cursor-pointer rounded-default border border-base-200 px-3 py-2 font-medium dark:border-base-700">
+                    {% translate "Cancel" %}
+                </button>
+            </div>
+
+            <form id="webauthn_form" method="post" action="{{ action_url }}">
+                {% csrf_token %}
+                {{ webauthn_form.non_field_errors }}
+                {{ webauthn_form.credential.errors }}
+                {% for field in webauthn_form.hidden_fields %}{{ field }}{% endfor %}
+            </form>
+
+            {% if mfa_backend.name == "allauth" %}
+                {{ js_data|json_script:"js_data" }}
+                {% include "mfa/webauthn/snippets/scripts.html" %}
+                <script data-allauth-onload="allauth.webauthn.forms.authenticateForm" type="application/json">{
+                    "ids": {
+                        "authenticate": "mfa_webauthn_authenticate",
+                        "credential": "{{ webauthn_form.credential.auto_id }}",
+                        "data": "js_data"
+                    }
+                }</script>
+            {% endif %}
+        {% endif %}
+
+        <form id="logout-from-stage" method="post" action="{% url 'admin:logout' %}">
+            <input type="hidden" name="next" value="{% url 'admin:login' %}">
+            {% csrf_token %}
+        </form>
+    </div>
+</div>
+{% endblock %}

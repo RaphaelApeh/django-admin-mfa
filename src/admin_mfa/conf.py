@@ -18,6 +18,9 @@ class Settings:
 
     @property
     def ISSUER(self):
+        """
+        for simple-mfa
+        """
         return self._settings("ISSUER")
 
     @property
@@ -35,6 +38,17 @@ class Settings:
     @property
     def ADMIN_SITE(self):
         return self._settings("ADMIN_SITE", None)
+
+    @property
+    def RECOVERY_CODES_COUNT(self):
+        """
+        for django-otp
+        """
+        return self._settings("RECOVERY_CODES_COUNT", 10)
+
+    @property
+    def REAUTH_MANDATORY(self):
+        return self._settings("REAUTH_MANDATORY", True)
 
 
 settings = Settings("ADMIN_MFA")

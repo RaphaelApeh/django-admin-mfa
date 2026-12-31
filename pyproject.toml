@@ -1,9 +1,13 @@
 [project]
 name = "django-admin-mfa"
 version = "0.1.0"
-description = "Add multi-factor authentication to the admin panel."
+description = "Add multi-factor authentication to the admin site."
 readme = "README.md"
 requires-python = ">=3.12"
+authors = [
+    {name = "Raphael Apeh", email = "raphaelapeh@gmail.com"}
+]
+keywords = ["django", "admin", "mfa", "2fa"]
 dependencies = [
     "django>=5.0",
 ]
@@ -24,6 +28,8 @@ include-package-data = true
 dev = [
     "build>=1.2.2.post1",
     "djade>=1.10.0",
+    "django-jazzmin>=4.4.0",
+    "django-unfold>=0.110.1",
     "isort>=9.0.2",
     "pre-commit>=4.7.0",
     "setuptools>=78.1.0",
@@ -32,17 +38,21 @@ dev = [
     "twine>=6.1.0",
     "wheel>=0.45.1",
 ]
+
 allauth = [
     "django-allauth[mfa]>=65.23.2",
 ]
+
 mfa = [
     "django-mfa>=4.6.1",
 ]
-mfa2 = [
-    "django-mfa2>=3.2.0",
-]
+
 rest-auth = [
     "dj-rest-auth[with-mfa]>=7.3.2",
+]
+
+otp = [
+    "django-otp==1.8.1",
 ]
 
 [build-system]

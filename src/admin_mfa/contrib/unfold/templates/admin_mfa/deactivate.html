@@ -1,0 +1,50 @@
+{% extends "admin/base_site.html" %}
+{% load i18n unfold %}
+
+{% block title %}{% translate "Deactivate Authenticator App" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block bodyclass %}{{ block.super }} delete-confirmation{% endblock %}
+
+{% block breadcrumbs %}
+<div class="px-4">
+    <div class="container mb-6 mx-auto -my-3 lg:mb-12">
+        <ul class="flex flex-wrap">
+            {% url 'admin:index' as link %}
+            {% translate "Home" as name %}
+            {% include "unfold/helpers/breadcrumb_item.html" with link=link name=name %}
+
+            {% url 'admin_mfa:index' as link %}
+            {% translate "Two-Factor Authentication" as name %}
+            {% include "unfold/helpers/breadcrumb_item.html" with link=link name=name %}
+
+            {% translate "Deactivate Authenticator App" as name %}
+            {% include "unfold/helpers/breadcrumb_item.html" with link="" name=name %}
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block content_title %}{% translate "Deactivate Authenticator App" %}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl">
+    {% component "unfold/components/card.html" %}
+        <form method="post" action="{% url 'admin_mfa:deactivate' %}" class="flex flex-col gap-4">
+            {% csrf_token %}
+            <p>{% blocktranslate %}You are about to deactivate authenticator app based authentication. Are you sure?{% endblocktranslate %}</p>
+
+            {{ form.as_p }}
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="submit" class="cursor-pointer rounded-default bg-red-600 px-3 py-2 font-medium text-white">
+                    {% translate "Deactivate" %}
+                </button>
+                {% url 'admin_mfa:index' as cancel_url %}
+                {% component "unfold/components/button.html" with href=cancel_url variant="default" %}
+                    {% translate "Cancel" %}
+                {% endcomponent %}
+            </div>
+        </form>
+    {% endcomponent %}
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{% translate "Re-Authenticate" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'admin/css/login.css' %}">
+<link rel="stylesheet" href="{% static 'admin_mfa/css/auth.css' %}">
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<div id="content-main" class="mfa-auth">
+  <h1>{% translate "Re-Authentication" %}</h1>
+  <p>{% blocktranslate %}To continue to the next page please reauthenticate:{% endblocktranslate %}</p>
+
+  {% url 'admin_mfa:reauthenticate' as action_url %}
+  <form method="post" action="{{ action_url }}" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+    <input name="{{ next }}" type="hidden" value="{{ next_url }}" />
+    {% for field in form.visible_fields %}
+      <div class="mfa-field">
+        {{ field.errors }}
+        <label class="mfa-hidden-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+      </div>
+    {% endfor %}
+    <button type="submit" class="button default mfa-btn">{% translate "Continue" %}</button>
+    <button href="{% url 'admin_mfa:index' %}" form="logout-from-stage" class="button mfa-btn mfa-secondary"><a href="">{% translate "Cancel" %}</a></button>
+  </form>
+</div>
+{% endblock %}

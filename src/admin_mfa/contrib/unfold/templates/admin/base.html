@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block content %}
+    <div class="mb-4 flex items-center justify-between">
+        <!-- TODO: still working on it. -->
+        <h1 class="text-xl font-semibold">{% trans "TODO" %}</h1>
+        <a 
+        href="{% url 'admin_mfa:index' %}"
+        class="inline-flex items-center gap-2 rounded-default bg-primary-600 px-3 py-2 text-sm font-medium text-white hover:bg-primary-700"
+        >
+            <!-- <span class="TODO"></span> -->
+            {% trans "MFA" %}
+        </a>
+    </div>
+    {{ block.super }}
+{% endblock %}
