@@ -144,6 +144,11 @@ class BaseBackend(abc.ABC):
         }
 
     def recovery_enabled(self, user):
+        """Return whether the user has a recovery-codes authenticator.
+
+        :param user: Django user instance.
+        :returns: ``True`` if a recovery-codes authenticator exists, otherwise ``False``.
+        """
         return (
             self.get_model()
             .objects.filter(type=self.model.Type.RECOVERY_CODES)
