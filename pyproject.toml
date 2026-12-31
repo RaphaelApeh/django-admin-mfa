@@ -64,4 +64,4 @@ Homepage = "https://github.com/RaphaelApeh/django-admin-mfa"
 Issue = "https://github.com/RaphaelApeh/django-admin-mfa/issues"
 
 [tool.ruff.lint]
-ignore = ["F823", "I001"]
+ignore = ["F823", "I001", "F403"]
