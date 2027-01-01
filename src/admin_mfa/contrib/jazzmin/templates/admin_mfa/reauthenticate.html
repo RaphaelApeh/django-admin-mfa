@@ -1,0 +1,45 @@
+{% extends "registration/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% translate "Re-Authenticate" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'admin_mfa/css/auth.css' %}">
+<style>
+  .mfa-auth .mfa-field input:not([type="checkbox"]):not([type="radio"]) {
+    display: block;
+    width: 100%;
+    padding: .375rem .75rem;
+    border: 1px solid var(--bs-border-color, #ced4da);
+    border-radius: .375rem;
+    background-color: transparent;
+    color: inherit;
+  }
+  .mfa-auth .errorlist { list-style: none; padding-left: 0; color: #dc3545; }
+</style>
+{{ form.media }}
+
+<div class="mfa-auth">
+  <h1 class="h4 text-center">{% translate "Re-Authentication" %}</h1>
+  <p class="login-box-msg">{% blocktranslate %}To continue to the next page please reauthenticate:{% endblocktranslate %}</p>
+
+  {% url 'admin_mfa:reauthenticate' as action_url %}
+  <form method="post" action="{{ action_url }}" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+    <input name="{{ next }}" type="hidden" value="{{ next_url }}">
+    {% for field in form.visible_fields %}
+      <div class="mb-3 mfa-field">
+        <label class="visually-hidden" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary w-100">{% translate "Continue" %}</button>
+    <a class="btn btn-link w-100 mt-2" href="{% url 'admin_mfa:index' %}">{% translate "Cancel" %}</a>
+  </form>
+</div>
+{% endblock %}

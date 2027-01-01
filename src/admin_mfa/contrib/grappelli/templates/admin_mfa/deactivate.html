@@ -1,0 +1,59 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Deactivate Authenticator App" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block bodyclass %}{{ block.super }} delete-confirmation mfa-deactivate-page{% endblock %}
+
+{% block breadcrumbs %}
+<ul>
+  <li><a href="{% url 'admin:index' %}">{% translate "Home" %}</a></li>
+  <li><a href="{% url 'admin_mfa:index' %}">{% translate "Two-Factor Authentication" %}</a></li>
+  <li>{% translate "Deactivate Authenticator App" %}</li>
+</ul>
+{% endblock %}
+
+{% block content_title %}<header><h1>{% translate "Deactivate Authenticator App" %}</h1></header>{% endblock %}
+
+{% block content %}
+<div id="content-main" class="mfa-deactivate">
+  <form method="post" action="{% url 'admin_mfa:deactivate' %}">
+    {% csrf_token %}
+
+    {% if form.errors %}
+      <p class="errornote">{% translate "Please correct the error below." %}</p>
+      {{ form.non_field_errors }}
+    {% endif %}
+
+    {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+
+    <fieldset class="grp-module">
+      <div class="grp-row">
+        <p>{% blocktranslate %}You are about to deactivate authenticator app based authentication. Are you sure?{% endblocktranslate %}</p>
+      </div>
+
+      {% for field in form.visible_fields %}
+      <div class="grp-row grp-cells-1{% if field.errors %} grp-errors{% endif %}">
+        <div class="l-2c-fluid l-d-4">
+          <div class="c-1">
+            <label for="{{ field.id_for_label }}"{% if field.field.required %} class="required"{% endif %}>{{ field.label }}</label>
+          </div>
+          <div class="c-2">
+            {{ field }}
+            {{ field.errors }}
+            {% if field.help_text %}<p class="grp-help">{{ field.help_text }}</p>{% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </fieldset>
+
+    <div class="grp-module grp-submit-row">
+      <ul>
+        <li class="grp-float-left"><a class="grp-button" href="{% url 'admin_mfa:index' %}">{% translate "Cancel" %}</a></li>
+        <li><input type="submit" class="grp-button grp-default" value="{% translate 'Deactivate' %}"></li>
+      </ul>
+    </div>
+  </form>
+</div>
+{% endblock %}

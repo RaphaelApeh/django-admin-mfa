@@ -1,0 +1,104 @@
+{% extends "admin/base_site.html" %}
+{% load i18n grp_tags %}
+
+{% block title %}{% translate "Sign In" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block bodyclass %}{{ block.super }} grp-login mfa-auth-page{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<script type="text/javascript">
+  (function($) {
+    $(function() { $('#mfa_auth_form input:visible:first').focus(); });
+  })(grp.jQuery);
+</script>
+{% endblock %}
+
+{% block usertools %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<div id="content-main" class="g-d-c g-d-10 g-centered mfa-auth">
+  {% url 'admin_mfa:authenticate' as action_url %}
+
+  <form id="mfa_auth_form" method="post" action="{{ action_url }}" novalidate>
+    {% csrf_token %}
+    {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+
+    <fieldset class="grp-module grp-module-login">
+      <h1>
+        <span class="grp-admin-title">{% if grappelli_admin_title %}{{ grappelli_admin_title }}{% else %}{% get_admin_title %}{% endif %}</span>
+        <span class="grp-current-page">{% translate "Two-Factor Authentication" %}</span>
+      </h1>
+
+      <div class="grp-module">
+        {% if form.non_field_errors %}
+        <div class="grp-row grp-error-row">
+          {% for error in form.non_field_errors %}<p class="errornote">{{ error }}</p>{% endfor %}
+        </div>
+        {% endif %}
+
+        {% if "webauthn" in MFA_SUPPORTED_TYPES %}
+          {% if webauthn_form.non_field_errors or webauthn_form.credential.errors %}
+          <div class="grp-row grp-error-row">
+            {{ webauthn_form.non_field_errors }}
+            {{ webauthn_form.credential.errors }}
+          </div>
+          {% endif %}
+        {% endif %}
+
+        <div class="grp-row">
+          <p>{% blocktranslate %}Your account is protected by two-factor authentication. Please enter an authenticator code:{% endblocktranslate %}</p>
+        </div>
+
+        {% for field in form.visible_fields %}
+        <div class="form-row grp-row{% if field.errors %} grp-errors{% endif %}">
+          <label for="{{ field.id_for_label }}" class="required">{{ field.label }}</label>
+          {{ field }}
+          {{ field.errors }}
+        </div>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <div class="grp-module grp-submit-row">
+      <ul>
+        <li class="grp-float-left"><button type="submit" form="logout-from-stage" class="grp-button">{% translate "Cancel" %}</button></li>
+        <li><input type="submit" class="grp-button grp-default" value="{% translate 'Sign In' %}"></li>
+      </ul>
+    </div>
+  </form>
+
+  {% if "webauthn" in MFA_SUPPORTED_TYPES %}
+    <div class="grp-module mfa-alternatives">
+      <h2>{% translate "Alternative options" %}</h2>
+      <div class="grp-row">
+        <button type="button" form="webauthn_form" id="mfa_webauthn_authenticate" class="grp-button">{% translate "Use a security key" %}</button>
+      </div>
+    </div>
+
+    <form id="webauthn_form" method="post" action="{{ action_url }}">
+      {% csrf_token %}
+      {% for field in webauthn_form.hidden_fields %}{{ field }}{% endfor %}
+    </form>
+
+    {% if mfa_backend.name == "allauth" %}
+      {{ js_data|json_script:"js_data" }}
+      {% include "mfa/webauthn/snippets/scripts.html" %}
+      <script data-allauth-onload="allauth.webauthn.forms.authenticateForm" type="application/json">{
+        "ids": {
+          "authenticate": "mfa_webauthn_authenticate",
+          "credential": "{{ webauthn_form.credential.auto_id }}",
+          "data": "js_data"
+        }
+      }</script>
+    {% endif %}
+  {% endif %}
+
+  <form id="logout-from-stage" method="post" action="{% url 'admin:logout' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{% url 'admin:login' %}">
+  </form>
+</div>
+{% endblock %}

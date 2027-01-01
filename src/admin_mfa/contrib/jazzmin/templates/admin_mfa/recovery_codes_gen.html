@@ -1,0 +1,44 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{% translate "Recovery Codes" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'admin_mfa/css/base.css' %}">
+{% endblock %}
+
+{% block breadcrumbs %}
+<ol class="breadcrumb float-sm-end">
+  <li class="breadcrumb-item"><a href="{% url 'admin:index' %}">{% translate "Home" %}</a></li>
+  <li class="breadcrumb-item"><a href="{% url 'admin_mfa:recovery_codes' %}">{% translate "Recovery Codes" %}</a></li>
+  <li class="breadcrumb-item active">{% translate "Generate" %}</li>
+</ol>
+{% endblock %}
+
+{% block content_title %}{% translate "Recovery Codes" %}{% endblock %}
+
+{% block content %}
+<div class="col-12 col-md-8 col-lg-6 mx-auto recovery">
+  <form method="post" action="{% url 'admin_mfa:recovery_codes_generate' %}">
+    {% csrf_token %}
+    <div class="card {% if unused_code_count %}card-danger{% else %}card-primary{% endif %} card-outline">
+      <div class="card-header"><h3 class="card-title">{% translate "Generate new codes" %}</h3></div>
+      <div class="card-body">
+        <p>
+          {% blocktranslate %}You are about to generate a new set of recovery codes for your account.{% endblocktranslate %}
+          {% if unused_code_count %}
+            {% blocktranslate %}This action will invalidate your existing codes.{% endblocktranslate %}
+          {% endif %}
+          {% blocktranslate %}Are you sure?{% endblocktranslate %}
+        </p>
+        {{ form.as_p }}
+      </div>
+      <div class="card-footer d-flex justify-content-end gap-2">
+        <a class="btn btn-secondary" href="{% url 'admin_mfa:recovery_codes' %}">{% translate "Cancel" %}</a>
+        <button type="submit" class="btn {% if unused_code_count %}btn-danger{% else %}btn-primary{% endif %}">{% translate "Generate" %}</button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "admin/base_site.html" %}
+{% load i18n grp_tags %}
+
+{% block title %}{% translate "Re-Authenticate" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block bodyclass %}{{ block.super }} grp-login mfa-auth-page{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<script type="text/javascript">
+  (function($) {
+    $(function() { $('#mfa_reauth_form input:visible:first').focus(); });
+  })(grp.jQuery);
+</script>
+{% endblock %}
+
+{% block usertools %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<div id="content-main" class="g-d-c g-d-10 g-centered mfa-auth">
+  {% url 'admin_mfa:reauthenticate' as action_url %}
+
+  <form id="mfa_reauth_form" method="post" action="{{ action_url }}" novalidate>
+    {% csrf_token %}
+    {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+    <input name="{{ next }}" type="hidden" value="{{ next_url }}">
+
+    <fieldset class="grp-module grp-module-login">
+      <h1>
+        <span class="grp-admin-title">{% if grappelli_admin_title %}{{ grappelli_admin_title }}{% else %}{% get_admin_title %}{% endif %}</span>
+        <span class="grp-current-page">{% translate "Re-Authentication" %}</span>
+      </h1>
+
+      <div class="grp-module">
+        {% if form.non_field_errors %}
+        <div class="grp-row grp-error-row">
+          {% for error in form.non_field_errors %}<p class="errornote">{{ error }}</p>{% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="grp-row">
+          <p>{% blocktranslate %}To continue to the next page please reauthenticate:{% endblocktranslate %}</p>
+        </div>
+
+        {% for field in form.visible_fields %}
+        <div class="form-row grp-row{% if field.errors %} grp-errors{% endif %}">
+          <label for="{{ field.id_for_label }}" class="required">{{ field.label }}</label>
+          {{ field }}
+          {{ field.errors }}
+        </div>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <div class="grp-module grp-submit-row">
+      <ul>
+        <li class="grp-float-left"><a class="grp-button" href="{% url 'admin_mfa:index' %}">{% translate "Cancel" %}</a></li>
+        <li><input type="submit" class="grp-button grp-default" value="{% translate 'Continue' %}"></li>
+      </ul>
+    </div>
+  </form>
+</div>
+{% endblock %}

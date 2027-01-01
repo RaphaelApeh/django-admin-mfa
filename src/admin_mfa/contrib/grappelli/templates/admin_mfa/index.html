@@ -1,0 +1,105 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Two-Factor Authentication" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block bodyclass %}{{ block.super }} mfa-index{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  .mfa-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .mfa-row p { margin: 0; padding: 0; }
+  .mfa-row .is-on { color: #2e7d32; font-weight: bold; }
+  .mfa-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-left: auto; }
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<ul>
+  <li><a href="{% url 'admin:index' %}">{% translate "Home" %}</a></li>
+  <li>{% translate "Two-Factor Authentication" %}</li>
+</ul>
+{% endblock %}
+
+{% block content_title %}<header><h1>{% translate "Two-Factor Authentication" %}</h1></header>{% endblock %}
+
+{% block content %}
+<div id="content-main" class="mfa-wrapper">
+  {% if "totp" in MFA_SUPPORTED_TYPES %}
+  <div class="grp-module">
+    <h2>{% translate "Authenticator App" %}</h2>
+    <div class="grp-row">
+      <div class="mfa-row">
+        {% if is_mfa_enabled %}
+          <p class="is-on">{% translate "Authentication using an authenticator app is active." %}</p>
+          <div class="mfa-actions">
+            <a class="grp-button grp-delete-link" href="{% url 'admin_mfa:deactivate' %}">{% translate "Deactivate" %}</a>
+          </div>
+        {% else %}
+          <p>{% translate "An authenticator app is not active." %}</p>
+          <div class="mfa-actions">
+            <a class="grp-button grp-default" href="{% url 'admin_mfa:activate' %}">{% translate "Activate" %}</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+{# TODO: implement webauthn later. #}
+{% comment %}
+  {% if "webauthn" in MFA_SUPPORTED_TYPES %}
+  <div class="grp-module">
+    <h2>{% translate "Security Keys" %}</h2>
+    <div class="grp-row">
+      <div class="mfa-row">
+        {% if authenticators.webauthn|length %}
+          <p class="is-on">
+            {% blocktranslate count count=authenticators.webauthn|length %}You have added {{ count }} security key.{% plural %}You have added {{ count }} security keys.{% endblocktranslate %}
+          </p>
+          <div class="mfa-actions">
+            <a class="grp-button" href="{% url 'admin:index' %}">{% translate "Manage" %}</a>
+          </div>
+        {% else %}
+          <p>{% translate "No security keys have been added." %}</p>
+          <div class="mfa-actions">
+            <a class="grp-button grp-default" href="{% url 'admin:index' %}">{% translate "Add" %}</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+{% endcomment %}
+
+  {% if "recovery_codes" in MFA_SUPPORTED_TYPES %}
+  {% with total_count=recovery_codes|length unused_count=unused_codes|length %}
+  <div class="grp-module">
+    <h2>{% translate "Recovery Codes" %}</h2>
+    <div class="grp-row">
+      <div class="mfa-row">
+        {% if recovery_codes %}
+          <p{% if unused_count > 0 %} class="is-on"{% endif %}>
+            {% blocktranslate count unused_count=unused_count %}There is {{ unused_count }} out of {{ total_count }} recovery codes available.{% plural %}There are {{ unused_count }} out of {{ total_count }} recovery codes available.{% endblocktranslate %}
+          </p>
+        {% else %}
+          <p>{% translate "No recovery codes set up." %}</p>
+        {% endif %}
+
+        {% if is_mfa_enabled %}
+        <div class="mfa-actions">
+          {% if recovery_codes_enabled and unused_count > 0 %}
+            <a class="grp-button grp-default" href="{% url 'admin_mfa:recovery_codes' %}">{% translate "View" %}</a>
+            <a class="grp-button" href="{% url 'admin_mfa:recovery_codes_download' %}">{% translate "Download" %}</a>
+          {% endif %}
+          <a class="grp-button" href="{% url 'admin_mfa:recovery_codes_generate' %}">{% translate "Generate" %}</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endwith %}
+  {% endif %}
+</div>
+{% endblock %}

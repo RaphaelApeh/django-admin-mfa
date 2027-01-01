@@ -1,0 +1,84 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{% translate "Two-Factor Authentication" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'admin_mfa/css/base.css' %}">
+{% endblock %}
+
+{% block breadcrumbs %}
+<ol class="breadcrumb float-sm-end">
+  <li class="breadcrumb-item"><a href="{% url 'admin:index' %}">{% translate "Home" %}</a></li>
+  <li class="breadcrumb-item active">{% translate "Two-Factor Authentication" %}</li>
+</ol>
+{% endblock %}
+
+{% block content_title %}{% translate "Two-Factor Authentication" %}{% endblock %}
+
+{% block content %}
+<div class="col-12 col-lg-8 mfa-wrapper">
+  {% if "totp" in MFA_SUPPORTED_TYPES %}
+  <div class="card card-primary card-outline">
+    <div class="card-header"><h3 class="card-title">{% translate "Authenticator App" %}</h3></div>
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+      {% if is_mfa_enabled %}
+        <p class="mb-0 text-success">{% translate "Authentication using an authenticator app is active." %}</p>
+        <a class="btn btn-danger" href="{% url 'admin_mfa:deactivate' %}">{% translate "Deactivate" %}</a>
+      {% else %}
+        <p class="mb-0 text-muted">{% translate "An authenticator app is not active." %}</p>
+        <a class="btn btn-primary" href="{% url 'admin_mfa:activate' %}">{% translate "Activate" %}</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+{# TODO: implement webauthn later. #}
+{% comment %}
+  {% if "webauthn" in MFA_SUPPORTED_TYPES %}
+  <div class="card card-primary card-outline">
+    <div class="card-header"><h3 class="card-title">{% translate "Security Keys" %}</h3></div>
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+      {% if authenticators.webauthn|length %}
+        <p class="mb-0 text-success">
+          {% blocktranslate count count=authenticators.webauthn|length %}You have added {{ count }} security key.{% plural %}You have added {{ count }} security keys.{% endblocktranslate %}
+        </p>
+        <a class="btn btn-secondary" href="{% url 'admin:index' %}">{% translate "Manage" %}</a>
+      {% else %}
+        <p class="mb-0 text-muted">{% translate "No security keys have been added." %}</p>
+        <a class="btn btn-primary" href="{% url 'admin:index' %}">{% translate "Add" %}</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+{% endcomment %}
+
+{% if "recovery_codes" in MFA_SUPPORTED_TYPES %}
+  {% with total_count=recovery_codes|length unused_count=unused_codes|length %}
+  <div class="card card-primary card-outline">
+    <div class="card-header"><h3 class="card-title">{% translate "Recovery Codes" %}</h3></div>
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+      {% if recovery_codes %}
+        <p class="mb-0 {% if unused_count > 0 %}text-success{% else %}text-muted{% endif %}">
+          {% blocktranslate count unused_count=unused_count %}There is {{ unused_count }} out of {{ total_count }} recovery codes available.{% plural %}There are {{ unused_count }} out of {{ total_count }} recovery codes available.{% endblocktranslate %}
+        </p>
+      {% else %}
+        <p class="mb-0 text-muted">{% translate "No recovery codes set up." %}</p>
+      {% endif %}
+
+      {% if is_mfa_enabled %}
+      <div class="d-flex flex-wrap gap-2">
+        {% if recovery_codes_enabled and unused_count > 0 %}
+          <a class="btn btn-primary" href="{% url 'admin_mfa:recovery_codes' %}">{% translate "View" %}</a>
+          <a class="btn btn-secondary" href="{% url 'admin_mfa:recovery_codes_download' %}">{% translate "Download" %}</a>
+        {% endif %}
+        <a class="btn btn-secondary" href="{% url 'admin_mfa:recovery_codes_generate' %}">{% translate "Generate" %}</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endwith %}
+{% endif %}
+</div>
+{% endblock %}

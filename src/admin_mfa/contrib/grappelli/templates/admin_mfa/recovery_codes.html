@@ -1,0 +1,78 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{% translate "Recovery Codes" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block bodyclass %}{{ block.super }} mfa-recovery-page{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  .recovery textarea { font-family: monospace; resize: vertical; }
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<ul>
+  <li><a href="{% url 'admin:index' %}">{% translate "Home" %}</a></li>
+  <li>{% translate "Recovery Codes" %}</li>
+</ul>
+{% endblock %}
+
+{% block content_title %}<h1>{% translate "Recovery Codes" %}</h1>{% endblock %}
+
+{% block content %}
+<div id="content-main" class="recovery">
+  <fieldset class="grp-module">
+    <h2>{% translate "Your codes" %}</h2>
+    <div class="grp-row">
+      <p>
+        {% blocktranslate count unused_count=unused_codes|length %}There is {{ unused_count }} out of {{ total_count }} recovery codes available.{% plural %}There are {{ unused_count }} out of {{ total_count }} recovery codes available.{% endblocktranslate %}
+      </p>
+    </div>
+
+    {% if unused_codes %}
+    <div class="grp-row grp-cells-1">
+      <div class="l-2c-fluid l-d-4">
+        <div class="c-1">
+          <label for="recovery_codes">{% translate "Unused codes" %}</label>
+        </div>
+        <div class="c-2">
+          <textarea id="recovery_codes" class="vLargeTextField" rows="{{ unused_codes|length }}" readonly>{% for code in unused_codes %}{% if not forloop.first %}
+{% endif %}{{ code }}{% endfor %}</textarea>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% comment %}
+    TODO:
+    <div class="grp-row recovery-confirm">
+      <input type="checkbox" id="codes_saved">
+      <label for="codes_saved" class="vCheckboxLabel">{% translate "I have saved my recovery codes" %}</label>
+    </div>
+    {% endcomment %}
+  </fieldset>
+
+  <div class="grp-module grp-submit-row">
+    <ul>
+      <li><a class="grp-button" href="{% url 'admin_mfa:recovery_codes_generate' %}">{% translate "Generate new codes" %}</a></li>
+      <li><a class="grp-button grp-default" href="{% url 'admin_mfa:recovery_codes_download' %}">{% translate "Download codes" %}</a></li>
+    </ul>
+  </div>
+</div>
+{% endblock %}
+
+{% block footer %}
+{{ block.super }}
+{% if mfa_backend.name == "allauth" %}
+  <script src="{% static 'mfa/js/recovery_codes.js' %}"></script>
+  <script src="{% static 'account/js/onload.js' %}"></script>
+  <script data-allauth-onload="allauth.recoveryCodes.forms.viewForm" type="application/json">{
+    "ids": {
+      "saveConfirmation": "codes_saved",
+      "recoveryCodes": "recovery_codes"
+    }
+  }</script>
+{% endif %}
+{% endblock %}

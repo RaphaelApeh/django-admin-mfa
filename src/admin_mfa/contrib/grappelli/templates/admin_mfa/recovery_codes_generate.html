@@ -1,0 +1,66 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Recovery Codes" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block bodyclass %}{{ block.super }} mfa-recovery-generate-page{% endblock %}
+
+{% block breadcrumbs %}
+<ul>
+  <li><a href="{% url 'admin:index' %}">{% translate "Home" %}</a></li>
+  <li><a href="{% url 'admin_mfa:recovery_codes' %}">{% translate "Recovery Codes" %}</a></li>
+  <li>{% translate "Generate" %}</li>
+</ul>
+{% endblock %}
+
+{% block content_title %}<header><h1>{% translate "Recovery Codes" %}</h1></header>{% endblock %}
+
+{% block content %}
+<div id="content-main" class="recovery">
+  <form method="post" action="{% url 'admin_mfa:recovery_codes_generate' %}">
+    {% csrf_token %}
+
+    {% if form.errors %}
+      <p class="errornote">{% translate "Please correct the error below." %}</p>
+      {{ form.non_field_errors }}
+    {% endif %}
+
+    {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+
+    <fieldset class="grp-module">
+      <h2>{% translate "Generate new codes" %}</h2>
+      <div class="grp-row">
+        <p>
+          {% blocktranslate %}You are about to generate a new set of recovery codes for your account.{% endblocktranslate %}
+          {% if unused_code_count %}
+            {% blocktranslate %}This action will invalidate your existing codes.{% endblocktranslate %}
+          {% endif %}
+          {% blocktranslate %}Are you sure?{% endblocktranslate %}
+        </p>
+      </div>
+
+      {% for field in form.visible_fields %}
+      <div class="grp-row grp-cells-1{% if field.errors %} grp-errors{% endif %}">
+        <div class="l-2c-fluid l-d-4">
+          <div class="c-1">
+            <label for="{{ field.id_for_label }}"{% if field.field.required %} class="required"{% endif %}>{{ field.label }}</label>
+          </div>
+          <div class="c-2">
+            {{ field }}
+            {{ field.errors }}
+            {% if field.help_text %}<p class="grp-help">{{ field.help_text }}</p>{% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </fieldset>
+
+    <div class="grp-module grp-submit-row">
+      <ul>
+        <li class="grp-float-left"><a class="grp-button" href="{% url 'admin_mfa:recovery_codes' %}">{% translate "Cancel" %}</a></li>
+        <li><input type="submit" class="grp-button {% if unused_code_count %}grp-delete-link{% else %}grp-default{% endif %}" value="{% translate 'Generate' %}"></li>
+      </ul>
+    </div>
+  </form>
+</div>
+{% endblock %}

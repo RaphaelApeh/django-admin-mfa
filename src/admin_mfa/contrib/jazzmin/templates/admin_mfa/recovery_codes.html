@@ -1,0 +1,59 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{% translate "Recovery Codes" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'admin_mfa/css/base.css' %}">
+{% endblock %}
+
+{% block breadcrumbs %}
+<ol class="breadcrumb float-sm-end">
+  <li class="breadcrumb-item"><a href="{% url 'admin:index' %}">{% translate "Home" %}</a></li>
+  <li class="breadcrumb-item active">{% translate "Recovery Codes" %}</li>
+</ol>
+{% endblock %}
+
+{% block content_title %}{% translate "Recovery Codes" %}{% endblock %}
+
+{% block content %}
+<div class="col-12 col-md-8 col-lg-6 mx-auto recovery">
+  <div class="card card-primary card-outline">
+    <div class="card-header"><h3 class="card-title">{% translate "Your codes" %}</h3></div>
+    <div class="card-body">
+      <p>
+        {% blocktranslate count unused_count=unused_codes|length %}There is {{ unused_count }} out of {{ total_count }} recovery codes available.{% plural %}There are {{ unused_count }} out of {{ total_count }} recovery codes available.{% endblocktranslate %}
+      </p>
+
+      {% if unused_codes %}
+        <label class="form-label" for="recovery_codes">{% translate "Unused codes" %}</label>
+        <textarea class="form-control font-monospace" id="recovery_codes" rows="{{ unused_codes|length }}" readonly>{% for code in unused_codes %}{% if not forloop.first %}
+{% endif %}{{ code }}{% endfor %}</textarea>
+      {% endif %}
+
+      {% comment %} TODO:
+      <div class="form-check mt-3">
+        <input class="form-check-input" type="checkbox" id="codes_saved">
+        <label class="form-check-label" for="codes_saved">{% translate "I have saved my recovery codes" %}</label>
+      </div>
+      {% endcomment %}
+    </div>
+    <div class="card-footer d-flex flex-wrap justify-content-end gap-2">
+      <a class="btn btn-primary" href="{% url 'admin_mfa:recovery_codes_download' %}">{% translate "Download codes" %}</a>
+      <a class="btn btn-secondary" href="{% url 'admin_mfa:recovery_codes_generate' %}">{% translate "Generate new codes" %}</a>
+    </div>
+  </div>
+</div>
+
+{% if mfa_backend.name == "allauth" %}
+  <script src="{% static 'mfa/js/recovery_codes.js' %}"></script>
+  <script src="{% static 'account/js/onload.js' %}"></script>
+  <script data-allauth-onload="allauth.recoveryCodes.forms.viewForm" type="application/json">{
+    "ids": {
+      "saveConfirmation": "codes_saved",
+      "recoveryCodes": "recovery_codes"
+    }
+  }</script>
+{% endif %}
+{% endblock %}
