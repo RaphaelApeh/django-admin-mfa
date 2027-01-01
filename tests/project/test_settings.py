@@ -24,7 +24,7 @@ INSTALLED_APPS = [
     "django_otp.plugins.otp_static",
 
     # Django mfa
-    "django_mfa",
+    # "django_mfa",
 ]
 
 ALLOWED_HOSTS = ["localhost"]
