@@ -36,6 +36,10 @@ class Settings:
         return self._settings("TEMPLATES", {})
 
     @property
+    def SECRET_LENGTH(self):
+        return self._settings("SECRET_LENGTH", 10)
+
+    @property
     def ADMIN_SITE(self):
         return self._settings("ADMIN_SITE", None)
 
