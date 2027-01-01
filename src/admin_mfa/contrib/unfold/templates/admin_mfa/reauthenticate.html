@@ -1,0 +1,39 @@
+{% extends "unfold/layouts/skeleton.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Re-Authenticate" %} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block base %}
+<div class="flex min-h-screen w-full items-center justify-center px-4">
+    <div class="w-full max-w-sm flex flex-col gap-6">
+        <div class="flex flex-col gap-2">
+            <h1 class="text-2xl font-semibold text-font-important-light dark:text-font-important-dark">
+                {% translate "Re-Authentication" %}
+            </h1>
+            <p>{% blocktranslate %}To continue to the next page please re-authenticate:{% endblocktranslate %}</p>
+        </div>
+
+        {% url 'admin_mfa:reauthenticate' as action_url %}
+        <form method="post" action="{{ action_url }}" class="flex flex-col gap-4" novalidate>
+            {% csrf_token %}
+            <div class="text-red-600 dark:text-red-500">{{ form.non_field_errors }}</div>
+            {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+
+            {% for field in form.visible_fields %}
+                <div class="flex flex-col gap-2">
+                    <div class="text-red-600 dark:text-red-500">{{ field.errors }}</div>
+                    <label class="sr-only" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="w-full cursor-pointer rounded-default bg-primary-600 px-3 py-2 font-medium text-white">
+                {% translate "Continue" %}
+            </button>
+            <a href="{% url 'admin:index' %}" class="w-full cursor-pointer rounded-default border border-base-200 px-3 py-2 font-medium dark:border-base-700">
+                {% translate "Cancel" %}
+            </a>
+        </form>
+    </div>
+</div>
+{% endblock %}
