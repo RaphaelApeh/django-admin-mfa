@@ -14,3 +14,5 @@ Available backends
 ``django-mfa``
 
 ``dj-rest-auth``
+
+``django-otp``
