@@ -23,7 +23,6 @@ INSTALLED_APPS = [
     "django_otp.plugins.otp_static",
     # Django mfa
     # "django_mfa",
-
     # Simple MFA
     "admin_mfa.contrib.simple_mfa",
 ]

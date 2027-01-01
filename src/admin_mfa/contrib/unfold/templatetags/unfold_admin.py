@@ -6,6 +6,7 @@ from unfold.widgets import UnfoldAdminPasswordWidget, UnfoldAdminTextInputWidget
 
 register = Library()
 
+
 def _to_unfold_widget(bound_field):
     field = bound_field.field
     widget = field.widget
@@ -17,6 +18,7 @@ def _to_unfold_widget(bound_field):
             nw_widget = UnfoldAdminPasswordWidget
     bound_field.field.widget = nw_widget((widget.attrs or {}).copy())
     return bound_field
+
 
 def do_field_filter(value):
     if not isinstance(value, (BoundField, Form)):

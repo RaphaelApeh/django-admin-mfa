@@ -4,15 +4,14 @@ from django.utils.translation import gettext_lazy as _
 
 
 class SimpleAuthenticator(models.Model):
-
     class Type(models.TextChoices):
-        TOTP = 'totp', _('TOTP')
-        RECOVERY_CODES = 'recovery_codes', _('Recovery codes')
+        TOTP = "totp", _("TOTP")
+        RECOVERY_CODES = "recovery_codes", _("Recovery codes")
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        related_name='simple_authenticators',
+        related_name="simple_authenticators",
     )
     type = models.CharField(max_length=20, choices=Type.choices)
     data = models.JSONField(default=dict)
@@ -20,7 +19,7 @@ class SimpleAuthenticator(models.Model):
     last_used_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
-        unique_together = (('user', 'type'),)
+        unique_together = (("user", "type"),)
 
     def __str__(self):
-        return f'{self.user} - {self.get_type_display()}'
+        return f"{self.user} - {self.get_type_display()}"
