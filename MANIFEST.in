@@ -1,3 +1,8 @@
 include src/admin_mfa/static *
 recursive-include src/admin_mfa/adapters *
 recursive-include src/admin_mfa/template *
+recursive-include src/admin_mfa/contrib *
+recursive-include src/admin_mfa/contrib/unfold *
+recursive-include src/admin_mfa/contrib/jazzmin *
+recursive-include src/admin_mfa/contrib/grappelli *
+recursive-include src/admin_mfa/contrib/simple_mfa *

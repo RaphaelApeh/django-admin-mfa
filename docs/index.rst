@@ -57,6 +57,40 @@ Django Admin MFA is a reusable Django application that adds an additional layer 
 
    setup/rest
 
+.. toctree::
+   :maxdepth: 2
+   :hidden:
+   :caption: How to setup with django OTP:
+
+   setup/otp
+
+.. toctree::
+   :maxdepth: 2
+   :hidden:
+   :caption: How to setup with django Unfold:
+
+   setup/unfold
+
+.. toctree::
+   :maxdepth: 2
+   :hidden:
+   :caption: How to setup with django Jazzmin:
+
+   setup/jazzmin
+
+.. toctree::
+   :maxdepth: 2
+   :hidden:
+   :caption: How to setup with django Grapplli:
+
+   setup/grapplli
+
+.. toctree::
+   :maxdepth: 2
+   :hidden:
+   :caption: How to implement a custom backend:
+
+   setup/custom
 
 .. toctree::
    :maxdepth: 2

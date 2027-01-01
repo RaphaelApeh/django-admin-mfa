@@ -1,6 +1,7 @@
 import unittest
 import unittest.mock
 
+from django.test import RequestFactory
 from django.contrib.auth import get_user_model
 
 
@@ -11,8 +12,10 @@ class TestMfaBaseBackend:
     backend_class = None
 
     def setUp(self):
+        self.request = RequestFactory().post("/admin/")
         self.user = self.create_user()
-        self.admin_user = self.create_superuser()
+        admin = self.admin_user = self.create_superuser()
+        self.request.user = admin
         self.backend = self.backend_class()
         return super().setUp()
 
@@ -43,3 +46,6 @@ class TestMfaBaseBackend:
             is_enabled.return_value = True
             self.assertTrue(self.backend.is_enabled(self.user))
             is_enabled.assert_called_once_with(self.user)
+
+    def test_is_configured(self):
+        self.assertIs(self.backend.is_configured(self.request), True)
