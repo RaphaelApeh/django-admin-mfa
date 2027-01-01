@@ -12,3 +12,5 @@ AUTHENTICATION_BACKENDS = (
 MIDDLEWARE += [
     "allauth.account.middleware.AccountMiddleware",
 ]
+
+ADMIN_MFA["BACKEND"] = "admin_mfa.backends.allauth.AllauthBackend"

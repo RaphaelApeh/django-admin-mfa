@@ -6,7 +6,8 @@ from django.core.management import execute_from_command_line
 
 def main():
     argv = sys.argv[:]
-    os.environ["DJANGO_SETTINGS_MODULE"] = "tests.project.settings"
+    settings = os.environ.get("DJANGO_TEST_SETTING", "tests.project.test_settings")
+    os.environ["DJANGO_SETTINGS_MODULE"] = settings
     execute_from_command_line(argv)
 
 

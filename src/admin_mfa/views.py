@@ -79,6 +79,14 @@ class BaseAdminMfaMixin(AdminSiteMixin, AccessMixin):
         return super().dispatch(request, *args, **kwargs)
 
 
+class AdminMfaRequired(BaseAdminMfaMixin):
+
+    def dispatch(self, request, *args, **kwargs):
+        if not self.backend.is_enabled(request.user):
+            messages.warning(request, _("MFa is not enabled."))
+            return redirect("admin_mfa:index")
+        return super().dispatch(request, *args, **kwargs)
+
 class AdminMfaLoginView(AdminSiteMixin, LoginView):
     """
     Admin MFA login view.
@@ -250,7 +258,7 @@ class AdminMfaReauthenticateView(AdminSiteMixin, FormView):
         return redirect(self.next_url)
 
 
-class AdminMfaRecoveryCodesView(BaseAdminMfaMixin, TemplateView):
+class AdminMfaRecoveryCodesView(AdminMfaRequired, TemplateView):
     template_name = (
         settings.TEMPLATES.get("recovery_codes") or "admin_mfa/recovery_codes.html"
     )
@@ -274,7 +282,7 @@ class AdminMfaRecoveryCodesView(BaseAdminMfaMixin, TemplateView):
 
 
 @method_decorator(sensitive_post_parameters("code"), name="dispatch")
-class AdminMfaRecoveryCodesGenView(BaseAdminMfaMixin, FormView):
+class AdminMfaRecoveryCodesGenView(AdminMfaRequired, FormView):
     template_name = (
         settings.TEMPLATES.get("recovery_code_gen")
         or "admin_mfa/recovery_code_gen.html"
@@ -294,7 +302,7 @@ class AdminMfaRecoveryCodesGenView(BaseAdminMfaMixin, FormView):
         return redirect("admin_mfa:recovery_codes")
 
 
-class AdminMfaDownloadRecoveryView(BaseAdminMfaMixin, View):
+class AdminMfaDownloadRecoveryView(AdminMfaRequired, View):
     """Download Admin user recovery codes"""
 
     def get(self, request):

@@ -62,11 +62,10 @@ class OTPBackend(BaseBackend):
         device = devices.first()
         if not device:
             device = devices.create(
-                user=user, name=self.totp_device_name, confrimed=False
-            )
+                user=user, name=self.totp_device_name)
         self._device = device
         b64qr_url = build_qrcode(user, device)
-        return {"qr_code_data_url": b64qr_url, "secret": str(device.bin_key)}
+        return {"qr_code_data_url": b64qr_url, "secret": device.bin_key}
 
     def totp_activate(self, user, request=None, data=None):
         if self.is_enabled(user):
@@ -93,6 +92,8 @@ class OTPBackend(BaseBackend):
         ).first()
 
     def get_recovery_codes(self, user, request=None, data=None):
+        if not self.is_enabled(user, False):
+            return []
         device = self.get_recovery_device(user)
         unused_codes = [token.token for token in device.token_set.all()]
         return unused_codes
@@ -106,6 +107,8 @@ class OTPBackend(BaseBackend):
         return device.token_set.all()
 
     def recovery_enabled(self, user):
+        if not self.is_enabled(user, False):
+            return False
         return self.get_recovery_device(user).token_set.count() > 0
 
     def regenerate_recovery_codes(self, user, request=None, data=None):

@@ -17,4 +17,7 @@ docs/_build/
 # MANIFEST.in
 *.db
 
+.env
+*env
+
 .ruff_cache/
