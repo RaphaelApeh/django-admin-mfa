@@ -155,14 +155,6 @@ class BaseBackend(abc.ABC):
             .exists()
         )
 
-    def extra_urls(self, site):
-        """Return additional URL patterns to mount on the admin site.
-
-        :param site: Django admin site instance.
-        :returns: List of URL patterns (empty by default).
-        """
-        return []
-
     def is_configured(self, request):
         """Return whether the backend is configured for the current request.
 

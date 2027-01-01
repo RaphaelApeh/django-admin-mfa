@@ -1,5 +1,10 @@
 from .base import *
 
+
+# Django Unfold and jazzmin
+# INSTALLED_APPS.insert(1, "jazzmin")
+# INSTALLED_APPS.insert(1, "unfold")
+
 INSTALLED_APPS += [
     "django_otp",
     "django_otp.plugins.otp_totp",
