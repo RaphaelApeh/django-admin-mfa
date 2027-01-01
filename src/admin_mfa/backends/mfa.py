@@ -92,7 +92,7 @@ class MfaBackend(BaseBackend):
         raw_uri = data["provisioning_uri"]
         qr_data_uri = self._generate_qr_data_uri(raw_uri)
         return {
-            "secret": data["secret"],
+            "secret": data["secret_key"],
             "qr_code_data_url": qr_data_uri,
         }
 
