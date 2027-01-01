@@ -91,7 +91,7 @@ Visit ``/admin/mfa/``.
 UI
 * [django-unfold](https://github.com/unfoldadmin/django-unfold) - [see guide](TODO)
 * [django-jazzmin](https://github.com/farridav/django-jazzmin) - [see guide](TODO)
-* [django-grappelli](TODO) - [see guide](TODO)
+* [django-grappelli](https://github.com/sehmaschine/django-grappelli) - [see guide](TODO)
 
 Backends
 
