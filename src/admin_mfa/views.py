@@ -80,12 +80,12 @@ class BaseAdminMfaMixin(AdminSiteMixin, AccessMixin):
 
 
 class AdminMfaRequired(BaseAdminMfaMixin):
-
     def dispatch(self, request, *args, **kwargs):
         if not self.backend.is_enabled(request.user):
             messages.warning(request, _("MFa is not enabled."))
             return redirect("admin_mfa:index")
         return super().dispatch(request, *args, **kwargs)
+
 
 class AdminMfaLoginView(AdminSiteMixin, LoginView):
     """

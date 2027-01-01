@@ -61,11 +61,13 @@ class OTPBackend(BaseBackend):
         devices = self.get_devices(user, confirmed=False)
         device = devices.first()
         if not device:
-            device = devices.create(
-                user=user, name=self.totp_device_name)
+            device = devices.create(user=user, name=self.totp_device_name)
         self._device = device
         b64qr_url = build_qrcode(user, device)
-        return {"qr_code_data_url": b64qr_url, "secret": base64.b32encode(device.bin_key).decode("utf-8")}
+        return {
+            "qr_code_data_url": b64qr_url,
+            "secret": base64.b32encode(device.bin_key).decode("utf-8"),
+        }
 
     def totp_activate(self, user, request=None, data=None):
         if self.is_enabled(user):

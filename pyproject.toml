@@ -10,6 +10,8 @@ authors = [
 keywords = ["django", "admin", "mfa", "2fa"]
 dependencies = [
     "django>=5.0",
+    "pyotp>=2.12.5",
+    "qrcode>=8.3.1",
 ]
 license = { file = "LICENSE" }
 classifiers = [
@@ -27,6 +29,7 @@ include-package-data = true
 [dependency-groups]
 dev = [
     "build>=1.2.2.post1",
+    "coverage>=7.18.1",
     "djade>=1.10.0",
     "django-jazzmin>=4.4.0",
     "django-unfold>=0.110.1",

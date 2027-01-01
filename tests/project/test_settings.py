@@ -17,12 +17,10 @@ INSTALLED_APPS = [
     "rest_framework.authtoken",
     "dj_rest_auth",
     "dj_rest_auth.mfa",
-
     # Django Otp
     "django_otp",
     "django_otp.plugins.otp_totp",
     "django_otp.plugins.otp_static",
-
     # Django mfa
     # "django_mfa",
 ]
@@ -68,7 +66,6 @@ MIDDLEWARE = (
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     # Django Allauth
     "allauth.account.middleware.AccountMiddleware",
-
     # Django otp
     "django_otp.middleware.OTPMiddleware",
 )

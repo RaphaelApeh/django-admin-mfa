@@ -14,4 +14,3 @@ if apps.is_installed("allauth.account"):
     ]
     if apps.is_installed("allauth.mfa"):
         urlpatterns.append(path("accounts/mfa/", include("allauth.mfa.urls")))
-
