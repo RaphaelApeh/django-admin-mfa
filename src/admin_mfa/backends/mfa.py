@@ -13,7 +13,7 @@ from admin_mfa.backends.base import BaseBackend
 class MfaBackend(BaseBackend):
     """MFA backend implementation backed by ``django-mfa``."""
 
-    name = "mfa"
+    name = "django_mfa"
     model = Authenticator
 
     def is_enabled(self, user, opt=None):
@@ -42,7 +42,14 @@ class MfaBackend(BaseBackend):
         :param data: Unused parameter kept for backend interface compatibility.
         :returns: Remaining recovery codes from ``RecoveryCodesAdapter``.
         """
-        return self._recovery_adapter().remaining(user)
+        # remain = self._recovery_adapter().remaining(user)
+        qs = self.get_model().objects.filter(user=user, type=self.model.Type.RECOVERY_CODES)
+        if not qs.exists():
+            return []
+        rc = qs.first()
+        assert rc is not None
+        codes = rc.data.get("used") or rc.data.get("codes")
+        return codes
 
     def regenerate_recovery_codes(self, user, request=None, data=None):
         """Generate a new set of recovery codes for ``user``.
@@ -106,6 +113,7 @@ class MfaBackend(BaseBackend):
         :returns: Newly generated recovery codes.
         """
         assert all((request, data))
+        data.update({"secret_key": data["secret"]})
         TOTPAdapter().complete_enroll(request, data)
         return self._recovery_adapter().generate(user)
 

@@ -16,6 +16,8 @@ def _to_unfold_widget(bound_field):
             nw_widget = UnfoldAdminTextInputWidget
         case forms.PasswordInput:
             nw_widget = UnfoldAdminPasswordWidget
+        case _:
+            nw_widget = UnfoldAdminTextInputWidget
     bound_field.field.widget = nw_widget((widget.attrs or {}).copy())
     return bound_field
 

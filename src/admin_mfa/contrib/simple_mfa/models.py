@@ -23,3 +23,17 @@ class SimpleAuthenticator(models.Model):
 
     def __str__(self):
         return f"{self.user} - {self.get_type_display()}"
+
+
+    @staticmethod
+    def mfa_is_enabled(user, type=None):
+        qs = SimpleAuthenticator.objects.filter(
+            user=user
+        )
+        if type is None:
+            return qs.exists()
+        if isinstance(type, (list, tuple)):
+            qs.filter(type__in=type)
+        else:
+            qs.filter(type=type)
+        return qs.exists()
