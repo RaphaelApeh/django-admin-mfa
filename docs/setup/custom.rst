@@ -220,6 +220,6 @@ When the user submits their first code:
             self.assertTrue(self.backend.verify(None, self.user, data))
             self.assertFalse(self.backend.verify(None, self.user, data))
 
-    .. note::
+.. note::
        
         Before production encrypt secrets and recovery codes at rest. The example stores them as plain text to stay short.
