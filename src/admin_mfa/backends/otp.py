@@ -45,8 +45,6 @@ class OTPBackend(BaseBackend):
             return None
 
     def is_enabled(self, user, opt=None):
-        if hasattr(user, "is_verified"):
-            return user.is_verified()
         # Note: By defualt opt is confirmed
         if opt is None:
             opt = True
@@ -60,9 +58,10 @@ class OTPBackend(BaseBackend):
         user = request.user
         devices = self.get_devices(user, confirmed=False)
         device = devices.first()
-        if not device:
-            device = devices.create(user=user, name=self.totp_device_name)
+        if device is None:
+            device = devices.create(user=user, name=self.totp_device_name, confirmed=False)
         self._device = device
+        print(device)
         b64qr_url = build_qrcode(user, device)
         return {
             "qr_code_data_url": b64qr_url,
@@ -73,10 +72,12 @@ class OTPBackend(BaseBackend):
         if self.is_enabled(user):
             raise ValidationError(_("MFA is already activated."))
         code = data["code"]
-        assert hasattr(
-            self, "_device"
-        ), f"{type(self).__name__}.build_totp_activation() should be called before {type(self).__name__}.totp_activate()"
-        device = self._device
+        if hasattr(self, "_device"):
+            device = self._device
+        else:
+            device = self.device_model.objects.filter(user=user, confirmed=False).first()
+        print(device)
+        assert device is not None
         if not device.verify_token(code):
             raise ValidationError(_("Invalid code."))
         device.confirmed = True
@@ -94,7 +95,7 @@ class OTPBackend(BaseBackend):
         ).first()
 
     def get_recovery_codes(self, user, request=None, data=None):
-        if not self.is_enabled(user, False):
+        if not self.is_enabled(user):
             return []
         device = self.get_recovery_device(user)
         unused_codes = [token.token for token in device.token_set.all()]
@@ -109,13 +110,15 @@ class OTPBackend(BaseBackend):
         return device.token_set.all()
 
     def recovery_enabled(self, user):
-        if not self.is_enabled(user, False):
+        if not self.is_enabled(user):
             return False
         return self.get_recovery_device(user).token_set.count() > 0
 
     def regenerate_recovery_codes(self, user, request=None, data=None):
         count = settings.RECOVERY_CODES_COUNT
         assert 1 <= count <= 20, "Recovery codes count must be between 1 and 20."
+        if not self.verify(request, user, data):
+            raise ValidationError(_("Invalid code."))
         StaticDevice.objects.filter(user=user, name=self.recovery_device_name).delete()
         device = StaticDevice.objects.create(user=user, name=self.recovery_device_name)
         codes = [StaticToken.random_token() for _ in range(count)]

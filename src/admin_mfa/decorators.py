@@ -16,7 +16,7 @@ def reauthenticate_required(function=None, *, required=False):
         def _wrapper(request, *args, **kwargs):
             enforce = settings.REAUTH_MANDATORY or required
             if enforce:
-                allowed = request.session.pop(_REAUTH_KEY, False)
+                allowed = request.session.get(_REAUTH_KEY, False)
                 if not allowed:
                     return redirect(
                         reverse(

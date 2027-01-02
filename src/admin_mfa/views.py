@@ -138,6 +138,7 @@ class AdminMfaActivateView(BaseAdminMfaMixin, FormView):
         except ValidationError as e:
             form.add_error(None, str(e.messages[0]))
             return self.form_invalid(form)
+        request.session.pop(_REAUTH_KEY, None)
         request.session[_ADMIN_MFA_RECOVERY_CODES] = recovery_codes
         messages.success(request, _("MFA has been successfully activated."))
         return redirect("admin_mfa:recovery_codes")
@@ -163,6 +164,7 @@ class AdminMfaDeactivateView(BaseAdminMfaMixin, FormView):
         except ValidationError as e:
             form.add_error(None, str(e))
             return self.form_invalid(form)
+        request.session.pop(_REAUTH_KEY, None)
         messages.success(request, _("MFA has been deactivated."))
         return redirect(self.success_url)
 
@@ -275,6 +277,7 @@ class AdminMfaRecoveryCodesView(AdminMfaRequired, TemplateView):
 
     def get_context_data(self, **kwargs):
         unused_codes = self.request.session.pop(_ADMIN_MFA_RECOVERY_CODES, [])
+        print(self.backend.get_recovery_codes(self.request.user, self.request))
         if not unused_codes:
             unused_codes = ["******" for _ in range(10)]  # TODO: NOT SURE
         kwargs["unused_codes"] = unused_codes
@@ -282,6 +285,7 @@ class AdminMfaRecoveryCodesView(AdminMfaRequired, TemplateView):
 
 
 @method_decorator(sensitive_post_parameters("code"), name="dispatch")
+@method_decorator(reauthenticate_required, name="dispatch")
 class AdminMfaRecoveryCodesGenView(AdminMfaRequired, FormView):
     template_name = (
         settings.TEMPLATES.get("recovery_code_gen")
@@ -298,6 +302,7 @@ class AdminMfaRecoveryCodesGenView(AdminMfaRequired, FormView):
         except ValidationError as err:
             form.add_error("code", err.messages[0])
             return self.form_invalid(form)
+        request.session.pop(_REAUTH_KEY, None)
         request.session[_ADMIN_MFA_RECOVERY_CODES] = codes
         return redirect("admin_mfa:recovery_codes")
 
@@ -306,7 +311,7 @@ class AdminMfaDownloadRecoveryView(AdminMfaRequired, View):
     """Download Admin user recovery codes"""
 
     def get(self, request):
-        backend = self.get_backend()
+        backend = self.backend
         if not backend.is_enabled(request.user):
             raise Http404
         codes = backend.get_recovery_codes(request.user, request)

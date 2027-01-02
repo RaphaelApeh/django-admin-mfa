@@ -31,8 +31,6 @@ dev = [
     "build>=1.2.2.post1",
     "coverage>=7.18.1",
     "djade>=1.10.0",
-    "django-jazzmin>=4.4.0",
-    "django-unfold>=0.110.1",
     "isort>=9.0.2",
     "pre-commit>=4.7.0",
     "setuptools>=78.1.0",
@@ -45,18 +43,18 @@ dev = [
 allauth = [
     "django-allauth[mfa]>=65.23.2",
 ]
-
 mfa = [
     "django-mfa>=4.6.1",
 ]
-
 rest-auth = [
     "dj-rest-auth[with-mfa]>=7.3.2",
 ]
-
 otp = [
     "django-otp==1.8.1",
 ]
+unfold = ["django-unfold>=0.110.1"]
+jazzmin =  ["django-jazzmin>=4.4.0"]
+grappelli = ["django-grappelli>=5.0.2"]
 
 [build-system]
 requires = ["setuptools>=78.1.0"]

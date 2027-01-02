@@ -538,6 +538,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "django" },
+    { name = "django-grappelli" },
     { name = "pyotp" },
     { name = "qrcode" },
 ]
@@ -575,6 +576,7 @@ rest-auth = [
 [package.metadata]
 requires-dist = [
     { name = "django", specifier = ">=5.0" },
+    { name = "django-grappelli", specifier = ">=5.0.2" },
     { name = "pyotp", specifier = ">=2.12.5" },
     { name = "qrcode", specifier = ">=8.3.1" },
 ]
@@ -616,6 +618,15 @@ wheels = [
 mfa = [
     { name = "fido2" },
     { name = "qrcode" },
+]
+
+[[package]]
+name = "django-grappelli"
+version = "5.0.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/4c/96/4412dce032ea466561622c26d1439a9df23d243f761b47e9f02ee2f57782/django_grappelli-5.0.2.tar.gz", hash = "sha256:3a04e11a958728a66bffbd4214be58c3f48db46ddeee454f0133bcbf45ae9968", size = 1540752 }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e2/65/11d0523e6b801c5fb8b0cbf8006c45c13c1e5096ce4e210fb9d2b2b8b69c/django_grappelli-5.0.2-py3-none-any.whl", hash = "sha256:c561ff1a9535d339777b370c6538d1e005f83d8482dd1660ae1faab02aa9c80f", size = 1853570 },
 ]
 
 [[package]]
