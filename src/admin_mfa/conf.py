@@ -45,10 +45,11 @@ class Settings:
 
     @property
     def RECOVERY_CODES_COUNT(self):
-        """
-        for django-otp
-        """
         return self._settings("RECOVERY_CODES_COUNT", 10)
+
+    @property
+    def RECOVERY_CODE_COUNT(self):
+        return self._settings("RECOVERY_CODE_COUNT", 9)
 
     @property
     def REAUTH_MANDATORY(self):
