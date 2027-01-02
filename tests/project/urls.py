@@ -16,6 +16,4 @@ if apps.is_installed("allauth.account"):
         urlpatterns.append(path("accounts/mfa/", include("allauth.mfa.urls")))
 
 if apps.is_installed("django_mfa"):
-    urlpatterns += [
-        path("mfa/", include("django_mfa.urls"))
-    ]
+    urlpatterns += [path("mfa/", include("django_mfa.urls"))]

@@ -59,7 +59,9 @@ class OTPBackend(BaseBackend):
         devices = self.get_devices(user, confirmed=False)
         device = devices.first()
         if device is None:
-            device = devices.create(user=user, name=self.totp_device_name, confirmed=False)
+            device = devices.create(
+                user=user, name=self.totp_device_name, confirmed=False
+            )
         self._device = device
         print(device)
         b64qr_url = build_qrcode(user, device)
@@ -75,7 +77,9 @@ class OTPBackend(BaseBackend):
         if hasattr(self, "_device"):
             device = self._device
         else:
-            device = self.device_model.objects.filter(user=user, confirmed=False).first()
+            device = self.device_model.objects.filter(
+                user=user, confirmed=False
+            ).first()
         print(device)
         assert device is not None
         if not device.verify_token(code):

@@ -43,7 +43,9 @@ class MfaBackend(BaseBackend):
         :returns: Remaining recovery codes from ``RecoveryCodesAdapter``.
         """
         # remain = self._recovery_adapter().remaining(user)
-        qs = self.get_model().objects.filter(user=user, type=self.model.Type.RECOVERY_CODES)
+        qs = self.get_model().objects.filter(
+            user=user, type=self.model.Type.RECOVERY_CODES
+        )
         if not qs.exists():
             return []
         rc = qs.first()
