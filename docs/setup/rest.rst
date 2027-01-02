@@ -1,2 +1,0 @@
-Django Rest Auth Configuration
--------------------------
