@@ -3,7 +3,6 @@ from .base import BaseBackend
 
 
 class SimpleBackend(BaseBackend):
-
     name = "simple"
     model = SimpleAuthenticator
 
