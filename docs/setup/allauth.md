@@ -1,9 +1,10 @@
 # Django Allauth Configuration
 
-Setting up ``django_admin_mfa`` and django allauth in your project is simple.
+To use ``django_admin_mfa`` with [django-allauth](https://github.com/pennersr/django-allauth ), follow these steps to configure both packages in your Django project.
 
+1. Update ``INSTALLED_APPS``
 
-1. Add ``admin_mfa`` and ``allauth.mfa`` to ``INSTALLED_APPS``:
+   Add ``admin_mfa`` and ``allauth.mfa`` to ``INSTALLED_APPS``:
 
 ```py
     INSTALLED_APPS = [
@@ -22,7 +23,9 @@ Setting up ``django_admin_mfa`` and django allauth in your project is simple.
         "allauth.account.middleware.AccountMiddleware",
     ]
 ```
-3. Add the allauth backend in ``ADMIN_MFA`` backend field.
+3. Configure the MFA backend
+
+Set the Allauth backend in the ``BACKEND`` field of your ``ADMIN_MFA`` configuration:
 
 ```py
     ADMIN_MFA = {
@@ -30,13 +33,17 @@ Setting up ``django_admin_mfa`` and django allauth in your project is simple.
         # ...
     }
 ```
+
 4. Add allauth account url to ``urlpatterns``:
 
 ```py
     from django.urls import path, include
     urlpatterns = [
+        path("admin/mfa/", include("admin_mfa.urls")),
+        # ...
         path("account/", include("allauth.account.urls")),
-        ...
     ]
 ```
 Done ✨.
+
+Your Django project is now configured to use Django Allauth as the MFA backend for django_admin_mfa.
