@@ -74,7 +74,7 @@ urlpatterns = [
 ```
 Thats it 🥳.
 
-Visit ``/admin/mfa/``.
+Visit ``/admin/mfa/`` .
 
 ![screenshot](docs/screenshot.jpg)
 
@@ -90,8 +90,8 @@ Visit ``/admin/mfa/``.
 
 UI
 * [django-unfold](https://github.com/unfoldadmin/django-unfold) - [see guide](TODO)
-* [django-jazzmin](https://github.com/farridav/django-jazzmin) - [see guide](TODO)
-* [django-grappelli](https://github.com/sehmaschine/django-grappelli) - [see guide](TODO)
+* [django-jazzmin](https://github.com/farridav/django-jazzmin) - [see guide](https://django-admin-mfa.readthedocs.io/en/latest/setup/jazzmin.html)
+* [django-grappelli](https://github.com/sehmaschine/django-grappelli) - [see guide](https://django-admin-mfa.readthedocs.io/en/latest/setup/grapplli.html)
 
 Backends
 
@@ -101,7 +101,7 @@ Backends
 * [dj-rest-auth](https://github.com/iMerica/dj-rest-auth) - [see guide](https://django-admin-mfa.readthedocs.io/en/latest/setup/rest.html)
 
 I am using a custom implementation?
-See [implementating a custom backend](TODO), or my package is not here send a PR.
+See [implementating a custom backend](https://django-admin-mfa.readthedocs.io/en/latest/setup/custom.html), or my package is not here send a PR.
 
 ## Documentation
 
